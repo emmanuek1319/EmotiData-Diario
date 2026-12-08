@@ -18,7 +18,7 @@ load_dotenv()
 app = Flask(__name__)
 
 CORS_ORIGINS = [o.strip() for o in os.environ.get("CORS_ORIGINS", "").split(",") if o.strip()]
-CORS(app, resources={r"/api/*": {"origins": CORS_ORIGINS}})
+CORS(app, resources={r"/api/*": {"origins": CORS_ORIGINS, "max_age": 7200}})  # el navegador recuerda el permiso 2 h: la mitad de peticiones
 
 MONGO_URI = os.environ.get("MONGO_URI", "mongodb://localhost:27017/")
 TZ_MX = timezone(timedelta(hours=-6))
@@ -801,6 +801,7 @@ def obtener_estudio_mensual_estudiante(usuario_id):
         for n in (notas_raw + notas_legacy):
             notas_clinicas.append({
                 "id": str(n.get("_id", "")),
+                "mia": n.get("psicologa_id") in (None, g.uid),
                 "fecha": str(n.get("fecha", "")),
                 "autor": str(n.get("autor", "Psicología / Tutoría")),
                 "nota": str(n.get("notas") or n.get("observaciones") or "")
@@ -875,7 +876,7 @@ def evaluar_precision_recomendacion():
 def guardar_nota_psicologa():
     data = request.json or {}
     usuario_id = str(data.get("usuario_id", "")).strip()
-    texto_nota = str(data.get("nota", "")).strip()
+    texto_nota = emoti_auth.limpiar(data.get("nota"), 3000)
     psicologa_id = g.uid
     autor = emoti_auth.nombre_de(g.uid)
 
@@ -896,6 +897,34 @@ def guardar_nota_psicologa():
         }
         res = db["notas_psicológicas"].insert_one(doc)
         return jsonify({"mensaje": "Nota clínica guardada en Atlas.", "id": str(res.inserted_id)}), 201
+    except Exception as e:
+        return error_interno(e)
+
+
+@app.route('/api/psicologa/notas/<nota_id>', methods=['PUT', 'DELETE'], strict_slashes=False)
+@requiere_rol("psicologa")
+def gestionar_nota_psicologa(nota_id):
+    """La psicóloga puede editar o eliminar sus propias notas (las antiguas sin dueño también)."""
+    try:
+        oid = ObjectId(nota_id)
+        col, nota = None, None
+        for nombre in ("notas_psicológicas", "notas_psicologica"):
+            nota = db[nombre].find_one({"_id": oid})
+            if nota:
+                col = nombre
+                break
+        if not nota:
+            return jsonify({"error": "Nota no encontrada."}), 404
+        if nota.get("psicologa_id") not in (None, g.uid):
+            return jsonify({"error": "Solo puedes modificar tus propias notas."}), 403
+        if request.method == "DELETE":
+            db[col].delete_one({"_id": oid})
+            return jsonify({"mensaje": "Nota eliminada."}), 200
+        texto = emoti_auth.limpiar((request.get_json(silent=True) or {}).get("nota"), 3000)
+        if not texto:
+            return jsonify({"error": "La nota no puede quedar vacía."}), 400
+        db[col].update_one({"_id": oid}, {"$set": {"notas": texto, "observaciones": texto, "editada": ahora_mx().strftime("%Y-%m-%d %H:%M:%S")}})
+        return jsonify({"mensaje": "Nota actualizada."}), 200
     except Exception as e:
         return error_interno(e)
 

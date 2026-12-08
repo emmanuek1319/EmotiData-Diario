@@ -839,6 +839,22 @@
     dialog a { color: var(--acc); }
     .reply .ayuda { margin-top: 12px; border-left: 4px solid var(--acc); padding: 8px 12px; background: rgba(127, 127, 127, .12); border-radius: 4px 12px 12px 4px; }
     .aviso h3 { font-family: var(--fh); font-size: 1.05rem; margin: 12px 0 2px; }
+    @font-face { font-family: "Atkinson Hyperlegible"; src: url(fonts/atkinson-hyperlegible-latin-400-normal.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+    @font-face { font-family: "Atkinson Hyperlegible"; src: url(fonts/atkinson-hyperlegible-latin-700-normal.woff2) format("woff2"); font-weight: 700; font-display: swap; }
+    @font-face { font-family: "Nunito"; src: url(fonts/nunito-latin-400-normal.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+    @font-face { font-family: "Nunito"; src: url(fonts/nunito-latin-700-normal.woff2) format("woff2"); font-weight: 700; font-display: swap; }
+    @font-face { font-family: "Lora"; src: url(fonts/lora-latin-400-normal.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+    @font-face { font-family: "Lora"; src: url(fonts/lora-latin-700-normal.woff2) format("woff2"); font-weight: 700; font-display: swap; }
+    @font-face { font-family: "Patrick Hand"; src: url(fonts/patrick-hand-latin-400-normal.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+    @font-face { font-family: "OpenDyslexic"; src: url(fonts/opendyslexic-latin-400-normal.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+    @font-face { font-family: "OpenDyslexic"; src: url(fonts/opendyslexic-latin-700-normal.woff2) format("woff2"); font-weight: 700; font-display: swap; }
+    .sn { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; } .sn .chip.on, .pf .chip.on { background: var(--acc); color: var(--bt); border-color: transparent; }
+    .sn2 { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; margin: 8px 0; } .sn2 label { display: grid; gap: 4px; color: var(--mut); } .sn2 input[type=range] { width: 160px; min-height: auto; padding: 0; }
+    .enf { display: grid; justify-items: center; gap: 4px; margin: 10px 0; } .enf-t { font: 600 clamp(2.2rem, 1.6rem + 3vw, 3.6rem)/1 var(--fh); letter-spacing: .02em; }
+    .enf-ctl { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin: 12px 0; } .enf-ctl label { display: grid; gap: 4px; color: var(--mut); }
+    .bosque { display: flex; flex-wrap: wrap; gap: 2px; margin-top: 8px; }
+    .pf { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; } .pf label { display: flex; gap: 6px; align-items: center; color: var(--mut); } .pf select { width: auto; }
+    .nacc { display: flex; gap: 6px; margin-top: 6px; }
   </style>
 </head>
 
@@ -878,14 +894,18 @@
           <option value="mia">Mi imagen…</option>
         </select></label>
       <input type="file" id="fondoImg" accept="image/*" hidden>
-      <label>Mascotas
+      <label>Mascota
         <select id="mascSel">
-          <option value="pinguino3d">Pingüinos 3D</option>
-          <option value="pinguinopx">Pingüinos pixelados</option>
-          <option value="gato">Gatos pixelados</option>
-          <option value="perro">Perros pixelados</option>
-          <option value="capibara">Capibaras pixeladas</option>
+          <option value="pinguino">Pingüinos</option><option value="gato">Gatos</option><option value="perro">Perros</option><option value="capibara">Capibaras</option>
+          <option value="buho">Búhos</option><option value="pato">Patos</option><option value="ganso">Gansos</option><option value="delfin">Delfines</option>
+          <option value="mariposa">Mariposas</option><option value="lombriz">Lombrices</option><option value="serpiente">Serpientes</option>
         </select>
+      </label>
+      <label>Estilo
+        <select id="mascEst"><option value="3d">3D (donde exista el modelo)</option><option value="px">Pixelado</option></select>
+      </label>
+      <label>Dónde descansan
+        <select id="mascRin"><option value="izq">Esquina izquierda</option><option value="der">Esquina derecha</option></select>
       </label>
       <label>Tamaño de las mascotas
         <select id="mascTam">
@@ -911,9 +931,10 @@
       </label>
       <label>Tipo de letra
         <select id="fuenteSel">
-          <option value="comoda">Cómoda (recomendada)</option>
-          <option value="facil">Lectura fácil</option>
-          <option value="sans">Todo sin serifa</option>
+          <option value="comoda">Cómoda (recomendada)</option><option value="sans">Todo sin serifa</option><option value="facil">Lectura fácil (Verdana)</option>
+          <option value="atkinson">Atkinson · alta legibilidad</option><option value="nunito">Nunito · redondeada y amable</option><option value="lora">Lora · con serifa elegante</option>
+          <option value="clasica">Clásica (Georgia)</option><option value="manuscrita">Manuscrita (Patrick Hand)</option><option value="disleksia">Para dislexia (OpenDyslexic)</option>
+          <option value="redondeada">Redondeada del sistema</option><option value="maquina">Máquina de escribir</option>
         </select>
       </label>
       <details id="dPassBox" hidden>
@@ -1037,6 +1058,7 @@
       <button data-v="registrar">Escribir</button>
       <button data-v="historial">Mi mes</button>
       <button data-v="cambio">Atrévete al cambio</button>
+      <button data-v="enfoque">Enfoque</button>
       <button data-v="logros">Logros</button>
       <button data-v="chat">Charla</button>
       <button data-v="relax">Relax</button>
@@ -1104,6 +1126,22 @@
       </p>
     </section>
 
+    <section class="view card" id="v-enfoque" hidden>
+      <h2>Enfoque</h2>
+      <p class="mut">Planta un árbol y concéntrate mientras crece: si te quedas, termina de crecer; si sales de la página, se seca.</p>
+      <div class="enf"><div id="enfArbol" aria-live="polite"></div><div id="enfTiempo" class="enf-t">25:00</div></div>
+      <p id="enfMsg" class="mut" role="status"></p>
+      <div class="enf-ctl">
+        <label>Enfoque <select id="enfDur"><option value="15">15 min</option><option value="25" selected>25 min</option><option value="45">45 min</option><option value="50">50 min</option></select></label>
+        <label>Descanso <select id="enfDes"><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option></select></label>
+        <label>Si salgo de la página <select id="enfGra"><option value="30000">Se seca a los 30 segundos</option><option value="120000">Tengo 2 minutos de gracia</option><option value="0">Nunca se seca</option></select></label>
+        <label>Sonido de fondo <select id="enfSonido"></select></label>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="enfIni">Plantar mi árbol</button><button class="ghost" id="enfOtro" hidden>Plantar otro sin descansar</button><button class="ghost" id="enfAban" hidden>Rendirme</button></div>
+      <h3 class="sec">Mi bosque</h3><div id="enfBosque"></div>
+      <small class="mut">Tu bosque se guarda solo en este dispositivo.</small>
+    </section>
+
     <section class="view card" id="v-logros" hidden>
       <h2>Tus logros</h2>
       <div id="logros"></div>
@@ -1116,6 +1154,7 @@
       <div class="resp" id="resp">Inhala</div>
       <div id="frase"></div>
       <p style="text-align:center;margin-top:12px"><button class="ghost" id="otra">Otra frase</button></p>
+    <div id="relaxSonidos"></div>
     </section>
 
     <section class="view card" id="v-chat" hidden>
@@ -1151,6 +1190,8 @@
 
       <div style="margin-top:18px;display:grid;gap:10px">
         <input id="pBuscar" placeholder="Buscar estudiante por nombre, correo o matrícula…">
+        <div id="pFiltros" class="pf"><button class="chip on" type="button" data-f="todos">Todos</button><button class="chip" type="button" data-f="atencion">Con atención</button><button class="chip" type="button" data-f="inactivos">Sin registros en 7 días</button>
+          <label>Ordenar <select id="pOrden"><option value="alerta">Atención primero</option><option value="nombre">Nombre</option><option value="reciente">Más reciente</option></select></label></div>
         <div id="pListaEst" style="display:grid;gap:10px"></div>
       </div>
 
@@ -1215,6 +1256,8 @@
   </div>
 
   <script src="mascotas.js"></script>
+  <script src="charla.js"></script>
+  <script src="enfoque.js"></script>
   <script>
     /* ===== CONFIG ===== */
     const API_BASE = "https://emotidata-backend.onrender.com";
@@ -1282,8 +1325,8 @@
 
     async function despertar() {
       const s = $("#estado");
-      try { frases = (await api("/api/relax/frases")).frases || []; s.textContent = "● Servidor listo"; s.style.color = "#2e8b57"; }
-      catch (e) { s.textContent = "● Sin conexión"; s.style.color = "#c0392b"; s.title = e.message; }
+      try { frases = (await api("/api/relax/frases")).frases || []; s.textContent = "● Servidor listo"; s.style.color = "#2e8b57"; s.hidden = false; clearTimeout(s._t); s._t = setTimeout(() => { s.hidden = true; }, 2500); }
+      catch (e) { s.textContent = "● Sin conexión"; s.style.color = "#c0392b"; s.title = e.message; s.hidden = false; clearTimeout(s._t); }
     }
 
     function entrar() {
@@ -1311,13 +1354,13 @@
     function salir() {
       if (window.PIN) PIN.sesion(null);
       session = null; try { sessionStorage.removeItem("emoti"); } catch (e) { }
-      lset("emoti_emo", null); aplicarTema(); $("#chat").innerHTML = ""; limpiarCaches();
+      lset("emoti_emo", null); aplicarTema(); $("#chat").innerHTML = ""; limpiarCaches(); if (window.CHARLA) estadoCharla = CHARLA.nuevoEstado(); if (window.ENFOQUE) ENFOQUE.salir();
       $("#dPassBox").hidden = true;
       $("#app").hidden = true; $("#appPsico").hidden = true;
       $("#login").hidden = false; $("#usuario").value = ""; $("#password").value = "";
     }
 
-    const vistas = { inicio: cargarInicio, registrar: () => { }, historial: cargarHistorial, logros: () => { cargarLogros(); cargarCambio(); }, relax: cargarRelax, chat: iniciarChat, cambio: cargarCambio };
+    const vistas = { inicio: cargarInicio, registrar: () => { }, historial: cargarHistorial, logros: () => { cargarLogros(); cargarCambio(); }, relax: cargarRelax, chat: iniciarChat, cambio: cargarCambio, enfoque: () => window.ENFOQUE && ENFOQUE.abrir() };
     function show(v) {
       if (window.PIN) PIN.tab(v);
       document.querySelectorAll(".view").forEach(x => x.hidden = x.id !== "v-" + v);
@@ -1600,51 +1643,17 @@
     };
 
     /* ---------- Charla ---------- */
-    const AYUDA = "Si estás en peligro o piensas en hacerte daño, hay personas listas para escucharte ahora:\n• Línea de la Vida: 800 911 2000 (gratuita, 24 horas, todos los días)\n• Emergencias: 911\nY si puedes, avisa ahora mismo a alguien de confianza que esté cerca.";
-    const CRISIS = /suicid|quitarme la vida|quiero morir|me quiero morir|no quiero vivir|hacerme dano|lastimarme|matarme|acabar con todo|ya no quiero estar aqui|mejor muert/;
-    const BOT = [
-      [/ansied|ansios|nervios|panico|agobi|angusti|taquicardia|preocup|miedo|asust|inquiet/, [
-        "Eso se siente muy intenso, y va a pasar. Prueba esto: inhala por la nariz 4 segundos, suelta el aire despacio por la boca 6 segundos, y repítelo 5 veces. Si quieres, abre Relax y respiramos con el círculo.",
-        "La ansiedad hace que todo parezca urgente. Nombra 5 cosas que ves, 4 que puedes tocar, 3 que oyes, 2 que hueles y 1 que saboreas. Eso ayuda a volver al presente."]],
-      [/trist|deprim|llor|vacio|desanim|sin ganas/, [
-        "Gracias por decirlo. Estar triste no es una falla, es una señal de que algo te duele o te importa. Hoy basta con un paso pequeño: tomar agua, salir un momento a que te dé el aire, o escribir aquí cómo te sientes.",
-        "Lo que sientes es válido. Si puedes, cuéntale a alguien de confianza aunque sea una frase: no tienes que explicarlo todo. Y si esto dura varios días, hablarlo con la psicóloga puede aliviar mucho."]],
-      [/enoj|coraje|rabia|molest|frustra|harto|furios/, [
-        "El enojo suele avisar que algo cruzó un límite. Antes de reaccionar, respira hondo tres veces y mueve el cuerpo un minuto: camina, estira, sacude las manos. Después, escribirlo ayuda a ver qué hay detrás.",
-        "Está bien sentir coraje; lo que decides hacer con él sí puedes elegirlo. Date 10 minutos antes de responderle a alguien o de tomar una decisión."]],
-      [/estres|examen|tarea|presion|agotad|cansad|abrumad|trabajo/, [
-        "Cuando todo pesa a la vez, ayuda partirlo: elige una sola cosa, trabaja 25 minutos y descansa 5. Después de la primera ronda, decide la siguiente. No tienes que terminar todo hoy.",
-        "El cansancio también cuenta. Revisa lo básico: si dormiste, si comiste y si tomaste agua. Luego escribe tus pendientes y marca solo los 3 más importantes."]],
-      [/dormir|sueno|insomni|desvel|pesadilla/, [
-        "Para dormir mejor: baja las pantallas 30 minutos antes, mantén un horario parecido cada día y haz la respiración 4-6 acostado/a. Si te da vueltas la mente, anota los pendientes para dejarlos fuera de la cama.",
-        "Las noches difíciles pasan. Evita la cafeína por la tarde y, si en 20 minutos no te duermes, levántate un rato a hacer algo tranquilo. Si es seguido, vale la pena comentarlo con un profesional de la salud."]],
-      [/me siento sol[oa]|soledad|nadie me|aislad|sin amigos/, [
-        "Sentirse solo/a duele, y es más común de lo que parece. Un paso pequeño puede ser escribirle a una sola persona algo simple, como «¿cómo vas?». Aquí también puedes empezar a poner en palabras lo que sientes.",
-        "No estás haciendo nada mal por sentirte así. A veces la conexión empieza con algo mínimo: saludar, compartir un meme, sentarte cerca de alguien. ¿Hay alguien con quien te gustaría hablar más?"]],
-      [/no se que siento|confund|no se que me pasa/, [
-        "A veces no hay un nombre claro, y está bien. Pregúntate: ¿dónde lo siento en el cuerpo (pecho, estómago, hombros)? ¿Se parece más a pesadez, a presión o a inquietud? Ponerle forma ayuda; luego puedes escribirlo en tu diario y ver qué color toma tu día."]],
-      [/psicolog|terapia|profesional|hablar con alguien|miedo a ir|me da pena/, [
-        "Dar el primer paso cuesta, y es normal dudar. Una primera cita es solo una conversación: tú decides cuánto contar y a qué ritmo. Puedes llevar tu mes en colores para empezar desde ahí, y preguntar lo que te preocupa de ir. Cuando te sientas listo/a, será un paso tuyo, sin prisa.",
-        "Hablar con una psicóloga no significa que algo esté mal contigo; es un espacio para que alguien te escuche sin juzgar. Mientras tanto, seguir escribiendo aquí es una buena forma de ir preparando lo que quieras decir."]],
-      [/muri|falleci|perdi a|duelo|extrano a/, [
-        "Lo siento mucho. El duelo no tiene un tiempo correcto: extrañar, enojarte o sentir vacío son parte de despedirse. Si quieres, escribe aquí lo que sientes hoy y apóyate en alguien cercano; no tienes que cargarlo solo/a.",
-        "Perder a alguien importante pesa, y hay fechas en las que pesa más. Es válido tener días difíciles. Cuídate con lo básico y busca la compañía de alguien que te escuche."]],
-      [/respir/, ["Hagámoslo juntos: inhala 4 segundos, suelta 6 segundos, 5 veces. En la sección Relax hay un círculo que te marca el ritmo."]],
-      [/5.?4.?3|aterriz|presente/, ["Técnica 5-4-3-2-1: nombra 5 cosas que ves, 4 que puedes tocar, 3 que oyes, 2 que hueles y 1 que saboreas. Ve despacio, con cada una."]],
-      [/gracias/, ["Me alegra poder acompañarte. Aquí sigo cuando quieras."]],
-      [/\bhola\b|buenas|buenos dias/, ["Hola. ¿Cómo estás hoy? Puedes contarme o elegir un tema de abajo."]]
-    ];
-    function responder(t) {
-      const n = t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-      if (CRISIS.test(n)) return { t: "Gracias por decírmelo, me importa cómo estás. Lo que describes es muy pesado y mereces apoyo de una persona real ahora mismo.\n\n" + AYUDA, sos: true };
-      for (const [re, rs] of BOT) if (re.test(n)) return { t: rs[Math.floor(Math.random() * rs.length)] };
-      return { t: "Todavía soy una guía sencilla y no conozco ese tema. Puedo acompañarte con ansiedad, tristeza, enojo, estrés, sueño, soledad, o con cómo hablar con la psicóloga. ¿Cuál se parece más a lo que vives?" };
-    }
+    /* Charla: el motor está en charla.js (reglas locales; sin servidor ni IA externa; no se guarda) */
+    let estadoCharla = window.CHARLA ? CHARLA.nuevoEstado() : null;
+    function responder(t) { return window.CHARLA ? CHARLA.responder(t, estadoCharla) : { t: "La charla no pudo cargarse. Si necesitas ayuda ahora, llama a la Línea de la Vida: 800 911 2000 (24 horas) o al 911.", sos: true }; }
     function msg(t, c) { const d = document.createElement("div"); d.className = "msg " + c; d.textContent = t; $("#chat").appendChild(d); $("#chat").scrollTop = 1e6; }
-    function iniciarChat() { if (!$("#chat").children.length) msg("Hola, soy la guía de EmotiData. Puedo darte ideas sencillas para sentirte mejor. No soy una persona ni una terapeuta, y esta conversación no se guarda. ¿Qué está pasando?", "bot"); }
-    function hablar(t) { msg(t, "yo"); const r = responder(t); setTimeout(() => msg(r.t, "bot" + (r.sos ? " sos" : "")), 450); }
-    $("#chips").innerHTML = ["Tengo ansiedad", "Estoy triste", "Siento enojo", "Mucho estrés", "No puedo dormir", "Cómo hablar con la psicóloga"].map(x => `<button class="chip" type="button">${x}</button>`).join("");
-    $("#chips").onclick = e => { if (e.target.classList.contains("chip")) hablar(e.target.textContent); };
+    function pintarChips(lista) {
+      const base = window.CHARLA ? CHARLA.CHIPS_BASE : [];
+      $("#chips").innerHTML = (lista && lista.length ? lista : base).map(x => { const o = typeof x === "string" ? { t: x } : x; return `<button class="chip" type="button" data-ir="${esc(o.ir || "")}">${esc(o.t)}</button>`; }).join("");
+    }
+    function iniciarChat() { if (!$("#chat").children.length) { msg("Hola, soy la guía de EmotiData. Puedo escucharte y darte ideas sencillas para sentirte mejor. No soy una persona ni una terapeuta, y esta conversación no se guarda. ¿Qué está pasando?", "bot"); pintarChips(); } }
+    function hablar(t) { msg(t, "yo"); const r = responder(t); $("#chips").innerHTML = ""; setTimeout(() => { msg(r.t, "bot" + (r.sos ? " sos" : "")); pintarChips(r.chips); }, 400 + Math.min(700, r.t.length * 2)); }
+    $("#chips").onclick = e => { const b = e.target.closest(".chip"); if (!b) return; if (b.dataset.ir) { show(b.dataset.ir); return; } hablar(b.textContent); };
     $("#fChat").onsubmit = e => { e.preventDefault(); const v = $("#tChat").value.trim(); if (v) { $("#tChat").value = ""; hablar(v); } };
 
     /* ---------- Dictado por voz ---------- */
@@ -1794,9 +1803,7 @@
 
     function renderListaEstudiantes(filtro) {
       const q = filtro.toLowerCase().trim();
-      const filtrados = listaEstCache.filter(e =>
-        e.nombre.toLowerCase().includes(q) || e.correo.toLowerCase().includes(q) || e.matricula.toLowerCase().includes(q)
-      );
+      const filtrados = aplicarFiltroPanel(listaEstCache.filter(e => e.nombre.toLowerCase().includes(q) || e.correo.toLowerCase().includes(q) || e.matricula.toLowerCase().includes(q)));
       $("#pListaEst").innerHTML = filtrados.length
         ? filtrados.map(e => `
           <div class="estCard${estSelId === e.id ? " sel" : ""}" data-est="${esc(e.id)}">
@@ -1812,6 +1819,14 @@
         : '<p class="mut">No se encontraron estudiantes con ese criterio.</p>';
     }
 
+    let pFiltro = "todos";
+    const diasDesde = e => { const m = String(e.fecha_ultima || "").match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? Math.floor((Date.now() - new Date(+m[1], +m[2] - 1, +m[3]).getTime()) / 864e5) : Infinity; };
+    function aplicarFiltroPanel(lista) {
+      let l = lista.slice(); if (pFiltro === "atencion") l = l.filter(e => e.alerta); if (pFiltro === "inactivos") l = l.filter(e => diasDesde(e) >= 7);
+      const o = $("#pOrden").value; l.sort((a, b) => o === "nombre" ? String(a.nombre).localeCompare(String(b.nombre), "es") : o === "reciente" ? diasDesde(a) - diasDesde(b) : (b.alerta ? 1 : 0) - (a.alerta ? 1 : 0) || diasDesde(b) - diasDesde(a)); return l;
+    }
+    $("#pFiltros").onclick = e => { const b = e.target.closest("[data-f]"); if (!b) return; pFiltro = b.dataset.f; document.querySelectorAll("#pFiltros .chip").forEach(x => x.classList.toggle("on", x === b)); renderListaEstudiantes($("#pBuscar").value); };
+    $("#pOrden").onchange = () => renderListaEstudiantes($("#pBuscar").value);
     $("#pBuscar").oninput = e => renderListaEstudiantes(e.target.value);
     $("#pListaEst").onclick = e => {
       const card = e.target.closest("[data-est]");
@@ -1905,7 +1920,7 @@
         // Notas clínicas
         const notas = d.notas_clinicas || [];
         $("#pNotasLista").innerHTML = notas.length
-          ? notas.map(n => `<div class="item"><div><small>${esc(n.fecha)} · ${esc(n.autor)}</small><p>${esc(n.nota)}</p></div></div>`).join("")
+          ? notas.map(n => `<div class="item"><div style="flex:1"><small>${esc(n.fecha)} · ${esc(n.autor)}</small><p>${esc(n.nota)}</p>${n.mia ? `<div class="nacc"><button class="ghost q" type="button" data-nacc="editar" data-id="${esc(n.id)}">Editar</button><button class="ghost q" type="button" data-nacc="borrar" data-id="${esc(n.id)}">Eliminar</button></div>` : ""}</div></div>`).join("")
           : '<p class="mut">Aún no hay notas clínicas registradas para este estudiante.</p>';
 
         det.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -1914,6 +1929,14 @@
       }
     }
 
+    $("#pNotasLista").onclick = async e => {
+      const b = e.target.closest("[data-nacc]"); if (!b) return; const id = encodeURIComponent(b.dataset.id);
+      try {
+        if (b.dataset.nacc === "borrar") { if (!confirm("¿Eliminar esta nota? No se puede deshacer.")) return; await api("/api/psicologa/notas/" + id, null, "DELETE"); }
+        else { const nuevo = prompt("Editar nota:", b.closest(".item").querySelector("p").textContent); if (nuevo === null || !nuevo.trim()) return; await api("/api/psicologa/notas/" + id, { nota: nuevo.trim() }, "PUT"); }
+        await cargarEstudioEstudiante(estSelId, $("#pMesSel").value);
+      } catch (err) { alert(err.message); }
+    };
     $("#pMesSel").onchange = e => { if (estSelId) cargarEstudioEstudiante(estSelId, e.target.value); };
 
     $("#pRecs").onclick = async e => {
@@ -1971,7 +1994,13 @@
 
     /* ---------- Lectura cómoda y bienvenida ---------- */
     const SANS = 'system-ui,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif', VERD = 'Verdana,Tahoma,"Trebuchet MS",sans-serif';
-    const FUENTES = { comoda: [SANS, 'Georgia,"Iowan Old Style","Palatino Linotype",serif', "0"], facil: [VERD, VERD, ".02em"], sans: [SANS, SANS, "0"] };
+    const FUENTES = {
+      comoda: [SANS, 'Georgia,"Iowan Old Style","Palatino Linotype",serif', "0"], facil: [VERD, VERD, ".02em"], sans: [SANS, SANS, "0"],
+      atkinson: ['"Atkinson Hyperlegible",' + SANS, '"Atkinson Hyperlegible",' + SANS, ".01em"], nunito: ["Nunito," + SANS, "Nunito," + SANS, "0"], lora: ["Lora,Georgia,serif", "Lora,Georgia,serif", "0"],
+      clasica: ['Georgia,"Iowan Old Style","Palatino Linotype",serif', 'Georgia,"Iowan Old Style","Palatino Linotype",serif', "0"], manuscrita: ['"Patrick Hand","Segoe Print","Bradley Hand",cursive', '"Patrick Hand","Segoe Print","Bradley Hand",cursive', ".01em"],
+      disleksia: ["OpenDyslexic," + VERD, "OpenDyslexic," + VERD, ".02em"], redondeada: ['ui-rounded,"SF Pro Rounded","Hiragino Maru Gothic ProN","Arial Rounded MT Bold","Trebuchet MS",sans-serif', 'ui-rounded,"SF Pro Rounded","Hiragino Maru Gothic ProN","Arial Rounded MT Bold","Trebuchet MS",sans-serif', "0"],
+      maquina: ['ui-monospace,"Cascadia Code",Consolas,"Courier New",monospace', 'ui-monospace,"Cascadia Code",Consolas,"Courier New",monospace', "0"]
+    };
     function aplicarLectura() {
       const z = lget("emoti_z") || "1", fu = lget("emoti_fuente") || "comoda", f = FUENTES[fu] || FUENTES.comoda, r = document.documentElement.style;
       r.setProperty("--zoomT", z); r.setProperty("--fb", f[0]); r.setProperty("--fh", f[1]); r.setProperty("--ls", f[2]);

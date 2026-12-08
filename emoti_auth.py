@@ -24,13 +24,27 @@ import urllib.request
 from datetime import datetime, timedelta, timezone
 from functools import wraps
 
+import threading
+
 import jwt
 from bson.errors import InvalidId
 from flask import Blueprint, request, jsonify, g
 from pymongo.errors import DuplicateKeyError
 from werkzeug.exceptions import HTTPException
 from werkzeug.middleware.proxy_fix import ProxyFix
-from werkzeug.security import generate_password_hash, check_password_hash
+from werkzeug.security import generate_password_hash as _gen, check_password_hash as _chk
+
+_HASH = threading.BoundedSemaphore(2)  # evita saturar la memoria del servidor gratuito si llegan muchos inicios de sesión a la vez
+
+
+def generate_password_hash(p):
+    with _HASH:
+        return _gen(p)
+
+
+def check_password_hash(h, p):
+    with _HASH:
+        return _chk(h, p)
 
 TZ_MX = timezone(timedelta(hours=-6))
 ENTORNO = os.environ.get("ENTORNO", "prod").lower()
