@@ -117,6 +117,10 @@ RETOS_RESPALDO = [
 def analizar_texto_27(texto):
     return emoti_motor.analizar(texto, EMOCIONES_27)
 
+
+CONOCIMIENTO_INFO = emoti_motor.cargar_conocimiento(os.path.join(os.path.dirname(os.path.abspath(__file__)), "conocimiento.json"), EMOCIONES_27)
+print("Conocimiento externo:", CONOCIMIENTO_INFO["estado"], CONOCIMIENTO_INFO["aportes"])
+
 def obtener_reto_sugerido(emocion):
     try:
         retos = list(db.retos_catalogo.find({"emocion_trigger": emocion, "activo": {"$ne": False}}))
@@ -149,7 +153,7 @@ def calcular_precision_global():
 @app.route('/', methods=['GET'], strict_slashes=False)
 @app.route('/health', methods=['GET'], strict_slashes=False)
 def health():
-    return jsonify({"estado": "ok", "servicio": "EmotiData API", "emociones_soportadas": 27}), 200
+    return jsonify({"estado": "ok", "servicio": "EmotiData API", "emociones_soportadas": len(EMOCIONES_27) - 1, "conocimiento": {k: CONOCIMIENTO_INFO[k] for k in ("estado", "version", "actualizado", "aportes")}}), 200
 
 
 @app.route('/api/usuario/resumen', methods=['GET'], strict_slashes=False)
@@ -639,6 +643,40 @@ def eliminar_meta_habito(meta_id):
         if res.matched_count == 0:
             return jsonify({"error": "Meta no encontrada."}), 404
         return jsonify({"mensaje": "Meta eliminada"}), 200
+    except Exception as e:
+        return error_interno(e)
+
+
+@app.route('/api/habitos/<meta_id>', methods=['PUT'], strict_slashes=False)
+@requiere_sesion
+def editar_meta_habito(meta_id):
+    """Cambia la acción diaria y/o los días de una meta propia, sin salirse de lo que es posible cumplir."""
+    data = request.get_json(silent=True) or {}
+    try:
+        meta = db.metas_habitos.find_one({"_id": ObjectId(meta_id), "usuario_id": g.uid, "estado": "activo"})
+        if not meta:
+            return jsonify({"error": "Meta no encontrada."}), 404
+        cambios = {}
+        if "micro_accion" in data:
+            texto = emoti_auth.limpiar(data.get("micro_accion"), 160)
+            if not texto:
+                return jsonify({"error": "Escribe la acción de cada día."}), 400
+            cambios["micro_accion"] = texto
+        if "meta_dias" in data:
+            ahora = ahora_mx()
+            restantes = calendar.monthrange(ahora.year, ahora.month)[1] - ahora.day + 1
+            hechos = len(a_lista(meta.get("dias_cumplidos")))
+            minimo = max(1, hechos)
+            maximo = min(31, hechos + restantes) if meta.get("mes") == ahora.strftime("%Y-%m") else 31
+            maximo = max(minimo, maximo)
+            nuevo = a_entero(data.get("meta_dias"), None)
+            if nuevo is None or nuevo < minimo or nuevo > maximo:
+                return jsonify({"error": f"Los días de la meta deben estar entre {minimo} y {maximo} (lo que llevas más los días que quedan)."}), 400
+            cambios["meta_dias"] = nuevo
+        if not cambios:
+            return jsonify({"error": "No hay nada que cambiar."}), 400
+        db.metas_habitos.update_one({"_id": meta["_id"]}, {"$set": cambios})
+        return jsonify({"mensaje": "Meta actualizada.", **cambios}), 200
     except Exception as e:
         return error_interno(e)
 

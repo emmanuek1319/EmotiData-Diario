@@ -1,0 +1,8 @@
+{
+  "estado": "plantilla",
+  "version": 0,
+  "actualizado": "",
+  "validado_por": "",
+  "_comentario": "Este archivo lo genera importar_conocimiento.py desde la plantilla de Excel. Mientras diga estado: plantilla, no cambia nada del algoritmo.",
+  "fuentes": [], "emociones": [], "temas": [], "riesgo": [], "recursos": []
+}

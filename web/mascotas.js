@@ -56,11 +56,14 @@
     const raiz = new THREE.Group(), cuerpo = new THREE.Group(); raiz.add(cuerpo);
     const mat = (c, r, ex) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: r === undefined ? .6 : r, metalness: 0 }, ex || {}));
     const gx = o.gordo || 1, ay = o.alto || 1;
-    const perfil = new THREE.SplineCurve((o.perfil || [[0, 0], [.34, .02], [.50, .22], [.56, .55], [.52, .95], [.42, 1.30], [.30, 1.55], [.22, 1.72]]).map(p => new THREE.Vector2(p[0] * gx, p[1] * ay))).getPoints(40);
-    cuerpo.add(new THREE.Mesh(new THREE.LatheGeometry(perfil, 44), mat(o.cuerpo, o.felpa || .55)));
+    const perfil = new THREE.SplineCurve((o.perfil || [[0, 0], [.34, .02], [.50, .22], [.56, .55], [.52, .95], [.42, 1.30], [.30, 1.55], [.22, 1.72]]).map(p => new THREE.Vector2(p[0] * gx, p[1] * ay))).getPoints(72);
+    const gb = new THREE.LatheGeometry(perfil, 64), pb = gb.attributes.position, cb = new Float32Array(pb.count * 3), cbase = new THREE.Color(o.cuerpo), ct = new THREE.Color();
+    for (let i = 0; i < pb.count; i++) { const y = pb.getY(i) / ay, ruido = Math.abs((Math.sin(i * 12.9898 + y * 78.233) * 43758.5453) % 1), som = .84 + .16 * clamp(y / 1.2, 0, 1) + .07 * (ruido - .5); ct.copy(cbase).multiplyScalar(som); cb.set([ct.r, ct.g, ct.b], i * 3); } /* plumaje: oscurece abajo y varía un poco cada punto */
+    gb.setAttribute("color", new THREE.BufferAttribute(cb, 3));
+    cuerpo.add(new THREE.Mesh(gb, mat(0xffffff, o.felpa || .55, { vertexColors: true })));
     /* vientre: franja clara al frente, con degradé dorado hacia el cuello (emperador) */
     const pv = perfil.filter(p => p.y <= 1.5 * ay).map(p => new THREE.Vector2(p.x * 1.022, p.y));
-    const gv = new THREE.LatheGeometry(pv, 44, -1.0, 2.0), pos = gv.attributes.position, col = new Float32Array(pos.count * 3);
+    const gv = new THREE.LatheGeometry(pv, 64, -1.0, 2.0), pos = gv.attributes.position, col = new Float32Array(pos.count * 3);
     const c1 = new THREE.Color(o.vientre), c2 = new THREE.Color(o.oro || o.vientre), cc = new THREE.Color();
     for (let i = 0; i < pos.count; i++) { cc.copy(c1).lerp(c2, clamp((pos.getY(i) / ay - .92) / .55, 0, 1)); col.set([cc.r, cc.g, cc.b], i * 3); }
     gv.setAttribute("color", new THREE.BufferAttribute(col, 3));
@@ -74,8 +77,8 @@
     });
     const ojos = [-1, 1].map(s => { const g = new THREE.Group(); const ep = o.ojoPos || [.115, .24, .22]; g.position.set(s * ep[0], ep[1], ep[2]); const er = o.ojoR || .036;
       if (o.iris) { const ir = new THREE.Mesh(new THREE.SphereGeometry(er * 1.5, 14, 12), mat(o.iris, .3)); ir.scale.z = .6; g.add(ir); }
-      const pu = new THREE.Mesh(new THREE.SphereGeometry(er, 14, 12), mat(0x050505, .15)); pu.position.z = o.iris ? er * .6 : 0; g.add(pu);
-      const b = new THREE.Mesh(new THREE.SphereGeometry(.012, 8, 8), new THREE.MeshBasicMaterial({ color: 0xffffff })); b.position.set(.012, .014, .028); g.add(b); cab.add(g); return g; });
+      const pu = new THREE.Mesh(new THREE.SphereGeometry(er, 18, 14), new THREE.MeshPhysicalMaterial({ color: 0x050505, roughness: .12, clearcoat: 1, clearcoatRoughness: .05 })); pu.position.z = o.iris ? er * .6 : 0; g.add(pu);
+      const b = new THREE.Mesh(new THREE.SphereGeometry(.012, 8, 8), new THREE.MeshBasicMaterial({ color: 0xffffff })); b.position.set(.012, .014, .028); g.add(b); const b2 = new THREE.Mesh(new THREE.SphereGeometry(.006, 6, 6), new THREE.MeshBasicMaterial({ color: 0xffffff })); b2.position.set(-.01, -.012, .03); g.add(b2); cab.add(g); return g; });
     if (o.orejas) [-1, 1].forEach(s => { const t = new THREE.Mesh(new THREE.ConeGeometry(.07, .24, 8), mat(o.cuerpo, .8)); t.position.set(s * .2, .56, .02); t.rotation.z = -s * .3; cab.add(t); });
     const pk = o.pico || 1;
     let pico;
@@ -83,15 +86,24 @@
     else if (o.picoGancho) { pico = new THREE.Mesh(new THREE.ConeGeometry(.07, .2, 12), mat(o.picoColor, .5)); pico.rotation.x = Math.PI / 2 + .9; pico.position.set(0, .15, o.picoZ || .55); }
     else { pico = new THREE.Mesh(new THREE.ConeGeometry(.05 * (o.picoAncho || 1), .40 * pk, 14), mat(o.picoColor || 0x1d1d22, .4)); pico.rotation.x = Math.PI / 2 + .14; pico.position.set(0, .17, .30 + .20 * pk); }
     cab.add(pico);
+    if (o.picoPlano) [-1, 1].forEach(sd => { const n = new THREE.Mesh(new THREE.SphereGeometry(.011, 6, 6), new THREE.MeshBasicMaterial({ color: 0x5a3414 })); n.position.set(sd * .05 * pk, .19, (o.picoZ || .4) + .18 * pk); cab.add(n); });
     if (!o.cria && !o.picoPlano && !o.picoGancho) { const man = new THREE.Mesh(new THREE.ConeGeometry(.034, .33, 12), mat(0xff915c, .5)); man.rotation.x = Math.PI / 2 + .22; man.position.set(0, .12, .46); cab.add(man); }
     /* aletas (pivote en el hombro), pies y cola */
     const aletas = [-1, 1].map(s => { const p = new THREE.Group(); p.position.set(s * .5 * gx, 1.30 * ay, 0); p.rotation.z = s * .25;
       const a = new THREE.Mesh(new THREE.SphereGeometry(.5, 20, 14), mat(o.cuerpo, .5)); a.scale.set(.07 * (o.aletaGrosor || 1), .62 * (o.aleta || 1), .24 * (o.aleta || 1) * (o.aletaGrosor || 1)); a.position.y = -.3 * (o.aleta || 1); p.add(a); cuerpo.add(p); return p; });
     const pies = [-1, 1].map(s => { const p = new THREE.Group(); p.position.set(s * .2 * gx, .06, .28);
-      const f = new THREE.Mesh(new THREE.SphereGeometry(.5, 16, 12), mat(o.pies || 0x2a2623, .8)); f.scale.set(.34 * (o.pieAncho || 1), .10, .56 * (o.pieLargo || 1)); f.position.z = .12; p.add(f); raiz.add(p); return p; });
-    const cola = new THREE.Mesh(new THREE.ConeGeometry(.12, .35, 8), mat(o.cuerpo, .6)); cola.rotation.x = -Math.PI / 2 - .4; cola.position.set(0, .18, -.46); cuerpo.add(cola);
+      const fm = mat(o.pies || 0x2a2623, .8), pa = o.pieAncho || 1, pl = o.pieLargo || 1, f = new THREE.Mesh(new THREE.SphereGeometry(.5, 16, 12), fm); f.scale.set(.30 * pa, .10, .40 * pl); f.position.z = .06; p.add(f);
+      [-1, 0, 1].forEach(j => { const d = new THREE.Mesh(new THREE.SphereGeometry(.5, 10, 8), fm); d.scale.set(.10 * pa, .085, .26 * pl); d.position.set(j * .09 * pa, 0, .30 * pl); d.rotation.y = j * .38; p.add(d); }); raiz.add(p); return p; });
+    const cola = new THREE.Group(); cola.position.set(0, .18, -.46); cuerpo.add(cola);
+    [-1, 0, 1].forEach(j => { const pl = new THREE.Mesh(new THREE.ConeGeometry(.07, .34, 8), mat(o.cuerpo, .6)); pl.rotation.x = -Math.PI / 2 - .4; pl.rotation.z = j * .32; pl.position.set(j * .035, 0, -.04 * Math.abs(j)); cola.add(pl); });
+    if (o.cria) { /* plumón: bolitas suaves que rompen la silueta lisa de las crías */
+      let sem = 7; const rnd = () => (sem = (sem * 16807) % 2147483647) / 2147483647, claro = c => new THREE.Color(c).lerp(new THREE.Color(0xffffff), .07), mf = mat(claro(o.cuerpo), .97), mh = mat(claro(o.cabeza), .97);
+      const radioEn = y => { for (let i = 1; i < perfil.length; i++) if (perfil[i].y >= y) { const a = perfil[i - 1], b = perfil[i], u = (y - a.y) / ((b.y - a.y) || 1); return a.x + (b.x - a.x) * u; } return perfil[perfil.length - 1].x; };
+      for (let i = 0; i < 90; i++) { const y = (.12 + rnd() * 1.28) * ay, a = rnd() * Math.PI * 2; if (Math.cos(a) > .5 && y < 1.4 * ay) continue; const r = radioEn(y), q = new THREE.Mesh(new THREE.SphereGeometry(.028 + rnd() * .03, 8, 6), mf); q.position.set(Math.sin(a) * r * .99, y, Math.cos(a) * r * .99); cuerpo.add(q); }
+      const R = o.cabR || .27; for (let i = 0; i < 40; i++) { const a = rnd() * Math.PI * 2, e = (rnd() - .25) * 1.6; if (Math.cos(a) > .3) continue; const q = new THREE.Mesh(new THREE.SphereGeometry(.022 + rnd() * .022, 8, 6), mh); q.position.set(Math.sin(a) * Math.cos(e) * R, .2 + Math.sin(e) * R * 1.04, .03 + Math.cos(a) * Math.cos(e) * R * 1.1); cab.add(q); }
+    }
     raiz.scale.setScalar(o.escala || 1);
-    return { raiz, cuerpo, cab, aletas, pies, ojos };
+    return { raiz, cuerpo, cab, aletas, pies, ojos, cola };
   }
 
   const FAM3D = {
@@ -114,7 +126,8 @@
     const scene = new THREE.Scene(), camara = new THREE.PerspectiveCamera(30, 1.4, .1, 60);
     camara.position.set(0, 1.55, 8.4); camara.lookAt(0, 1.05, 0);
     const hemi = new THREE.HemisphereLight(0xcfe3ff, 0x2b2338, .95), clave = new THREE.DirectionalLight(0xfff0dc, 1.05), borde = new THREE.DirectionalLight(0xffa860, .8);
-    clave.position.set(2.5, 3.5, 4); borde.position.set(-3, 2.5, -3); scene.add(hemi, clave, borde);
+    const relleno = new THREE.DirectionalLight(0xdfe9ff, .38); relleno.position.set(-3, 1.4, 4);
+    clave.position.set(2.5, 3.5, 4); borde.position.set(-3, 2.5, -3); scene.add(hemi, clave, borde, relleno);
     const fam = FAM3D[esp](THREE), adulto = fam.adulto, cria = fam.cria;
     adulto.raiz.position.set(-.55, 0, 0); cria.raiz.position.set(1.25, 0, .25); scene.add(adulto.raiz, cria.raiz);
     /* sombra suave bajo cada pingüino */
@@ -134,6 +147,7 @@
     function update(dt, t, est) {
       dt = Math.min(dt, .05); const red = est.reducido, w = red ? 0 : clamp(est.vel / 110, 0, 1), dir = est.dir || 0, k = 1 - Math.exp(-6 * dt);
       const px = red ? 0 : est.px, py = red ? 0 : est.py;
+      const gAd = esp === "buho" && !red ? Math.pow(Math.max(0, Math.sin(t * .35)), 3) * 1.1 * (1 - w) * Math.sin(t * .7 + 1) : 0, picoG = esp === "ganso" && !red ? Math.pow(Math.max(0, Math.sin(t * .55 - 1)), 6) * .6 * (1 - w) : 0; /* el búho gira la cabeza; el ganso picotea */
       E.fase += dt * (5 + 7 * w); E.faseC += dt * (6 + 9 * w);
       if (dir !== 0 && w > .15) E.lado = dir > 0 ? -1 : 1; /* la cría queda detrás */
       adulto.raiz.position.x = lerp(adulto.raiz.position.x, -.55 * E.lado, 1 - Math.exp(-4 * dt));
@@ -141,12 +155,13 @@
       [[adulto, E.fase, 0, 1], [cria, E.faseC, 1, 1.35]].forEach(([p, f, i, vivo]) => {
         const giro = w > .15 && dir ? dir * 1.1 : clamp(px * .55, -.55, .55);
         p.raiz.rotation.y = lerp(p.raiz.rotation.y, giro, k);
-        p.cab.rotation.y = lerp(p.cab.rotation.y, clamp(px * .9 - p.raiz.rotation.y * .6, -.9, .9), k);
-        p.cab.rotation.x = lerp(p.cab.rotation.x, clamp(py * .45, -.4, .4), k);
+        p.cab.rotation.y = lerp(p.cab.rotation.y, clamp(px * .9 - p.raiz.rotation.y * .6, -.9, .9) + (i === 0 ? gAd : 0), k);
+        p.cab.rotation.x = lerp(p.cab.rotation.x, clamp(py * .45, -.4, .4) + (i === 0 ? picoG : 0), k);
         const resp = Math.sin(t * 1.9 + i);
         p.cuerpo.scale.set(1 + .012 * resp, 1 + .018 * resp, 1 + .012 * resp);
         p.cuerpo.rotation.z = w * .13 * vivo * Math.sin(f) + (1 - w) * .02 * Math.sin(t * .9 + i);
         p.cuerpo.position.y = w * .05 * vivo * Math.abs(Math.sin(f));
+        if (p.cola) p.cola.rotation.y = .2 * Math.sin(f) * w + (esp === "pato" && !red ? .15 * Math.sin(t * 3.2 + i) * (1 - w) : 0);
         p.pies[0].rotation.x = w * .8 * Math.sin(f); p.pies[1].rotation.x = -w * .8 * Math.sin(f);
         const bal = w * .35 * Math.sin(f + 1.57);
         p.aletas[0].rotation.z = -(.25 + bal); p.aletas[1].rotation.z = .25 + bal;
@@ -322,6 +337,10 @@
     logros: [["grito", "h", "¡Mira cuántas medallas!"], ["dialogo", "p", "Cada logro cuenta, por pequeño que sea."]],
     chat: [["susurro", "p", "Puedes contarme lo que quieras…"], ["dialogo", "p", "Aquí te escucho, con calma."], ["narracion", "p", "Soy una guía sencilla: no sustituyo a una persona."]],
     relax: [["susurro", "p", "Inhala… y exhala…"], ["pensamiento", "h", "Mmm, qué calma."], ["dialogo", "p", "Respiremos juntos."]],
+    victoria: [["dialogo", "h", "¡Una victoria más!"], ["dialogo", "p", "Paso a paso se llega lejos."]],
+    meta: [["grito", "h", "¡Meta cumplida!"], ["dialogo", "p", "Lo lograste, un día a la vez."]],
+    logro: [["grito", "h", "¡Nuevo logro!"], ["dialogo", "p", "Mira lo que has construido."]],
+    racha: [["susurro", "h", "Hoy aún no escribes… cuando quieras, aquí estamos."], ["susurro", "p", "Tu racha te espera, sin prisa."]],
     enfoque: [["dialogo", "p", "Un árbol crece con tiempo y calma."], ["pensamiento", "h", "¿Cuánto podré concentrarme hoy?"], ["narracion", "p", "Planta un árbol: si te quedas, crece; si sales, se seca."]],
     arbol: [["grito", "h", "¡Tu árbol creció!"], ["dialogo", "p", "Qué buen enfoque. Ahora toca descansar un poco."]],
     marchito: [["susurro", "p", "No pasa nada… hoy se secó. Podemos intentarlo otra vez."]],
@@ -378,7 +397,7 @@
 
   function decir(clave) {
     if (modoActual() === "mudo" || ahora() < S.silencioHasta || !FRASES[clave]) return;
-    if (["guardado", "arbol", "marchito"].indexOf(clave) < 0 && S.ultimoGlobo && ahora() - S.ultimoGlobo < 6000) return; /* pausa mínima: no saturar */
+    if (["guardado", "arbol", "marchito", "meta", "logro"].indexOf(clave) < 0 && S.ultimoGlobo && ahora() - S.ultimoGlobo < 6000) return; /* pausa mínima: no saturar */
     const lista = FRASES[clave]; let i = Math.floor(Math.random() * lista.length); if (lista.length > 1 && i === S.ultimaFrase[clave]) i = (i + 1) % lista.length;
     S.ultimaFrase[clave] = i; const [tipo, quien, texto] = lista[i]; mostrarGlobo(tipo, quien, texto);
   }

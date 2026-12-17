@@ -1,0 +1,65 @@
+/* EmotiData · estilo 2: bordes de cristal, Enfoque, Logros, Atrévete al cambio y avisos discretos */
+:root { --cr-borde: rgba(127, 127, 127, .32); --cr-relleno: rgba(127, 127, 127, .10); --cr-brillo: rgba(255, 255, 255, .14); }
+@supports (color: color-mix(in srgb, red, blue)) { :root { --cr-borde: color-mix(in srgb, var(--ink) 20%, transparent); --cr-relleno: color-mix(in srgb, var(--ink) 7%, transparent); } }
+
+/* ---- Botones y campos de cristal (se puede apagar en Ajustes) ---- */
+body.cristal .ghost, body.cristal .chip, body.cristal nav button:not(.on), body.cristal select, body.cristal textarea, body.cristal input:not([type=checkbox]):not([type=range]):not([type=file]), body.cristal .tam button {
+  background: var(--cr-relleno); border: 1px solid var(--cr-borde); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  box-shadow: inset 0 1px 0 var(--cr-brillo); transition: border-color .2s, background .2s, transform .15s; }
+body.cristal .ghost:hover, body.cristal .chip:hover, body.cristal nav button:not(.on):hover { border-color: color-mix(in srgb, var(--acc) 60%, transparent); background: color-mix(in srgb, var(--acc) 12%, transparent); }
+body.cristal .ghost:active, body.cristal .chip:active, body.cristal .btn:active { transform: scale(.97); }
+body.cristal .btn { border: 1px solid rgba(255, 255, 255, .38); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .38), 0 8px 20px -10px var(--acc); }
+body.cristal .btn.ok { background: color-mix(in srgb, var(--acc) 14%, transparent); border: 1.5px solid color-mix(in srgb, var(--acc) 65%, transparent); box-shadow: none; }
+body.cristal .card, body.cristal dialog { border-color: var(--cr-borde); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+body.cristal .chip.on, body.cristal .sn .chip.on, body.cristal .pf .chip.on { background: color-mix(in srgb, var(--acc) 30%, transparent); border-color: color-mix(in srgb, var(--acc) 75%, transparent); color: var(--ink); }
+body.cristal .meta, body.cristal .stat, body.cristal .medal { border-color: var(--cr-borde); }
+
+/* ---- Enfoque: marco con anillo de progreso ---- */
+.enf-marco { position: relative; display: grid; justify-items: center; gap: 6px; padding: 18px 12px 14px; margin: 10px 0 14px; border: 1px solid var(--cr-borde); border-radius: 26px; background: radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--acc) 14%, transparent), transparent 70%); transition: box-shadow .6s, border-color .6s; }
+.enf-marco.foco { box-shadow: 0 0 0 4px color-mix(in srgb, var(--acc) 12%, transparent), 0 14px 40px -18px var(--acc); border-color: color-mix(in srgb, var(--acc) 50%, transparent); }
+.enf-marco.listo { border-color: #4f9a4a; box-shadow: 0 0 0 4px rgba(79, 154, 74, .14); } .enf-marco.seco { border-color: #a39469; }
+.enf-anillo { position: relative; width: min(240px, 70vw); aspect-ratio: 1; display: grid; place-items: center; }
+.enf-anillo svg.anillo { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.enf-anillo .pista { fill: none; stroke: var(--cr-borde); stroke-width: 7; } .enf-anillo .prog { fill: none; stroke: var(--acc); stroke-width: 7; stroke-linecap: round; transition: stroke-dashoffset .6s linear; }
+.enf-anillo #enfArbol { width: 62%; }
+.enf-chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 4px 0; } .enf-chips .chip.on { background: var(--acc); color: var(--bt); border-color: transparent; }
+.enf-barra { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.enf-etq { font-size: .85rem; color: var(--mut); text-align: center; margin-top: 6px; }
+.enf-full { position: absolute; top: 10px; right: 10px; min-height: 36px; padding: 4px 12px; font-size: .85rem; }
+body.enf-full header, body.enf-full nav, body.enf-full #estado { display: none !important; }
+body.enf-full #v-enfoque { position: fixed; inset: 0; z-index: 30; margin: 0; border-radius: 0; overflow: auto; background: var(--bg); display: grid; align-content: center; justify-items: center; }
+body.enf-full #v-enfoque > * { max-width: 520px; width: 100%; } body.enf-full #v-enfoque > h2, body.enf-full .enf-oculta { display: none; }
+@media (prefers-reduced-motion: reduce) { .enf-anillo .prog { transition: none; } }
+
+/* ---- Logros ---- */
+.lg-resumen { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin: 6px 0 14px; } .lg-resumen b { font: 600 1.6rem var(--fh); }
+.lg-grupo { font: 600 1.05rem var(--fh); margin: 18px 0 8px; }
+.lg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 12px; }
+.lg { position: relative; display: grid; gap: 6px; justify-items: center; text-align: center; padding: 14px 10px 12px; border: 1px solid var(--cr-borde); border-radius: 18px; background: var(--cr-relleno); }
+.lg.nuevo { box-shadow: 0 0 0 2px var(--acc), 0 10px 26px -12px var(--acc); animation: lgNuevo 1.6s ease-out 2; }
+.lg .med { position: relative; width: 66px; height: 66px; display: grid; place-items: center; font-size: 1.9rem; }
+.lg .med svg { position: absolute; inset: 0; transform: rotate(-90deg); } .lg .med .pista { fill: none; stroke: var(--cr-borde); stroke-width: 4; } .lg .med .prog { fill: none; stroke-width: 4; stroke-linecap: round; }
+.lg .med .ico { position: relative; filter: none; } .lg.bloq .ico { filter: grayscale(1); opacity: .45; }
+.lg b { font-size: .98rem; } .lg small { color: var(--mut); line-height: 1.35; }
+.lg .nivel { font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; padding: 1px 8px; border-radius: 99px; border: 1px solid currentColor; }
+.nv-0 { color: var(--mut); } .nv-1 { color: #b87333; } .nv-2 { color: #8f9aa6; } .nv-3 { color: #d4a017; }
+@keyframes lgNuevo { 0%, 100% { transform: none; } 50% { transform: scale(1.04); } } @media (prefers-reduced-motion: reduce) { .lg.nuevo { animation: none; } }
+
+/* ---- Atrévete al cambio ---- */
+.meta { position: relative; } .meta .sem { display: flex; gap: 4px; }
+.meta .sem span { flex: 1; display: grid; justify-items: center; gap: 2px; font-size: .68rem; color: var(--mut); }
+.meta .sem i { width: 100%; max-width: 26px; aspect-ratio: 1; border-radius: 50%; border: 1px solid var(--cr-borde); display: grid; place-items: center; font-style: normal; font-size: .8rem; }
+.meta .sem i.on { background: var(--acc); color: var(--bt); border-color: transparent; } .meta .sem i.hoy { outline: 2px solid var(--ink); outline-offset: 1px; } .meta .sem i.fut { opacity: .35; }
+.meta .ritmo { font-size: .85rem; color: var(--mut); } .meta .ritmo.alerta { color: #c0702a; }
+.meta .acc2 { display: flex; gap: 6px; flex-wrap: wrap; }
+.meta.celebra { animation: celebra 1.2s ease-out; } @keyframes celebra { 0% { box-shadow: 0 0 0 0 var(--acc); } 100% { box-shadow: 0 0 0 18px transparent; } }
+.cgrupo { font-weight: 600; margin: 10px 0 4px; color: var(--mut); font-size: .9rem; }
+.hoy-lista { display: grid; gap: 8px; margin-top: 12px; } .hoy-item { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border: 1px solid var(--cr-borde); border-radius: 14px; background: var(--cr-relleno); }
+.hoy-item span { flex: 1; } .hoy-item.ok span { text-decoration: line-through; opacity: .65; }
+
+/* ---- Avisos discretos (racha) ---- */
+.toast { position: fixed; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 25; width: min(92vw, 420px); padding: 12px 14px; border-radius: 18px; background: var(--card); color: var(--ink); border: 1px solid var(--cr-borde); box-shadow: 0 14px 40px -16px rgba(0, 0, 0, .5); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); animation: tIn .3s ease-out both; }
+.toast p { margin: 0 0 8px; font-size: .95rem; } .toast .tb { display: flex; gap: 8px; flex-wrap: wrap; } .toast .tb button { min-height: 36px; padding: 4px 12px; font-size: .88rem; }
+@keyframes tIn { from { opacity: 0; transform: translate(-50%, 10px); } to { opacity: 1; transform: translate(-50%, 0); } } @media (prefers-reduced-motion: reduce) { .toast { animation: none; } }
+
+.enf-anillo #enfArbol svg { width: 100%; height: auto; } .enf-t { font: 600 clamp(2.2rem, 1.6rem + 3vw, 3.4rem)/1 var(--fh); letter-spacing: .02em; }

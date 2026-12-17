@@ -5,11 +5,11 @@
 (function (root) {
   "use strict";
   const norm = t => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
-  const AYUDA = "Si estás en peligro o piensas en hacerte daño, hay personas listas para escucharte ahora:\n• Línea de la Vida: 800 911 2000 (gratuita, 24 horas, todos los días)\n• Emergencias: 911\nY si puedes, avisa ahora mismo a alguien de confianza que esté cerca.";
+  let AYUDA = "Si estás en peligro o piensas en hacerte daño, hay personas listas para escucharte ahora:\n• Línea de la Vida: 800 911 2000 (gratuita, 24 horas, todos los días)\n• Emergencias: 911\nY si puedes, avisa ahora mismo a alguien de confianza que esté cerca.";
   const R = a => a[Math.floor(Math.random() * a.length)];
 
   /* ---- Riesgo ---- */
-  const CRISIS = /suicid|quitarme la vida|quitarse la vida|acabar con mi vida|terminar con mi vida|terminar con todo|acabar con todo|me quiero morir|quiero morir|quiero morirme|me voy a matar|matarme|no quiero vivir|ya no quiero vivir|no quiero seguir viviendo|no tengo ganas de vivir|ya no tengo ganas de vivir|ya no quiero estar aqui|no vale la pena vivir|mejor muert|mejor estaria muert|estaria mejor muert|seria mejor no estar|mejor no estar aqui|ojala no despertar|no quiero despertar|quiero desaparecer|quisiera desaparecer|hacerme dano|lastimarme|cortarme|me corto|me hago dano|pensamientos de morir|pensamientos de quitarme|he tenido esos pensamientos|si he pensado en eso/;
+  let CRISIS = /suicid|quitarme la vida|quitarse la vida|acabar con mi vida|terminar con mi vida|terminar con todo|acabar con todo|me quiero morir|quiero morir|quiero morirme|me voy a matar|matarme|no quiero vivir|ya no quiero vivir|no quiero seguir viviendo|no tengo ganas de vivir|ya no tengo ganas de vivir|ya no quiero estar aqui|no vale la pena vivir|mejor muert|mejor estaria muert|estaria mejor muert|seria mejor no estar|mejor no estar aqui|ojala no despertar|no quiero despertar|quiero desaparecer|quisiera desaparecer|hacerme dano|lastimarme|cortarme|me corto|me hago dano|pensamientos de morir|pensamientos de quitarme|he tenido esos pensamientos|si he pensado en eso/;
   const PESADO = /no puedo mas|ya no aguanto|ya no puedo|no aguanto mas|estoy harto de todo|estoy harta de todo|no le veo sentido|ya nada importa|todo da igual|soy una carga|soy un estorbo|nadie me quiere|a nadie le importo|nadie me necesita|no valgo nada|no sirvo para nada|me odio|odio mi vida|soy un fracaso|soy un inutil|estoy cansado de todo|estoy cansada de todo|no tengo ganas de nada|siento un vacio|me siento vacio|me siento vacia/;
   const AMPLIFICA = /\b(muy|mucho|demasiado|siempre|nunca|todo|todos|nada|nadie|ya no|cada dia|todos los dias|no paro|no dejo de|insoportable|horrible|terrible|desesper)/g;
 
@@ -166,5 +166,26 @@
     return { t: partes.join("\n\n"), chips, tema: mejor, nivel, sos: false };
   }
 
-  root.CHARLA = { responder, nuevoEstado, norm, AYUDA, TEMAS, CHIPS_BASE };
+  /* Conocimiento externo validado (conocimiento.json). Nada entra si no está marcado como "validado" y con quién lo validó. */
+  function cargarConocimiento(j) {
+    if (!j || j.estado !== "validado" || !String(j.validado_por || "").trim()) return { estado: "no_validado" };
+    const lim = (a, n, l) => (Array.isArray(a) ? a : []).filter(x => typeof x === "string").map(x => x.replace(/\s+/g, " ").trim()).filter(x => x.length >= 2 && x.length <= (l || 80)).slice(0, n || 200);
+    const rx = fr => fr.map(x => norm(x)).filter(Boolean).map(x => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
+    const cuenta = { temas: 0, senales: 0, frases_riesgo: 0, lineas_ayuda: 0 };
+    (Array.isArray(j.temas) ? j.temas : []).forEach(t => {
+      if (!t || typeof t !== "object") return; const clave = norm(t.tema || "").replace(/ /g, "_").slice(0, 30), sen = lim(t.senales), v = lim(t.validar, 20, 240), p = lim(t.preguntar, 20, 200), i = lim(t.accion, 20, 300); if (!clave || !sen.length) return;
+      const nuevo = rx(sen); if (!nuevo) return;
+      if (TEMAS[clave]) { const a = TEMAS[clave]; a.f = new RegExp(a.f.source + "|" + nuevo); a.v = a.v.concat(v); a.i = a.i.concat(i); a.p = a.p.concat(p); }
+      else { if (!v.length || !i.length) return; TEMAS[clave] = { f: new RegExp(nuevo), pr: 5, v, i, p: p.length ? p : ["¿Quieres contarme un poco más?"], c: [CH_PSI, CH_ESC], grave: !!t.grave }; }
+      cuenta.temas++; cuenta.senales += sen.length; });
+    const altas = []; (Array.isArray(j.riesgo) ? j.riesgo : []).forEach(r => { if (r && String(r.nivel || "alto").toLowerCase() === "alto") altas.push.apply(altas, lim(r.frases)); });
+    if (altas.length && rx(altas)) { CRISIS = new RegExp(CRISIS.source + "|" + rx(altas)); cuenta.frases_riesgo = altas.length; }
+    const hoy = new Date().toISOString().slice(0, 10), lineas = [];
+    (Array.isArray(j.recursos) ? j.recursos : []).forEach(r => { if (!r || typeof r !== "object") return; const tel = String(r.telefono || "").trim(), ver = String(r.verificado_el || "").trim();
+      if (r.nombre && /^[0-9 +()\-]{3,20}$/.test(tel) && /^\d{4}-\d{2}-\d{2}$/.test(ver) && ver <= hoy && lineas.length < 4 && AYUDA.indexOf(tel) < 0) lineas.push("• " + String(r.nombre).slice(0, 60) + ": " + tel + (r.horario ? " (" + String(r.horario).slice(0, 40) + ")" : "")); });
+    if (lineas.length) { AYUDA = AYUDA.replace("• Emergencias: 911", lineas.join("\n") + "\n• Emergencias: 911"); cuenta.lineas_ayuda = lineas.length; }
+    return { estado: "validado", version: +j.version || 1, aportes: cuenta };
+  }
+  root.CHARLA = { responder, nuevoEstado, norm, get AYUDA() { return AYUDA; }, TEMAS, CHIPS_BASE, cargarConocimiento };
+  if (root.document && typeof root.fetch === "function") root.fetch("conocimiento.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).then(j => { if (j) root.CHARLA.info = cargarConocimiento(j); }).catch(() => { });
 })(typeof window !== "undefined" ? window : globalThis);

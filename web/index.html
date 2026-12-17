@@ -5,6 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>EmotiData · Tu diario emocional</title>
+  <link rel="stylesheet" href="estilo2.css">
   <link rel="icon"
     href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='44' fill='%23e8772e'/%3E%3Ccircle cx='50' cy='50' r='24' fill='%23fff3d6'/%3E%3C/svg%3E">
   <style>
@@ -924,6 +925,15 @@
         <small id="pingEstado" class="mut"></small>
       </label>
       <label class="chk" id="lComp" hidden><input type="checkbox" id="cComp"><span>Compartir indicadores generales de mi ánimo con la psicóloga (mis textos siguen siendo privados).</span></label>
+      <label>Estilo de botones
+        <select id="estiloBtn"><option value="1">Cristal (bordes translúcidos)</option><option value="0">Clásico (bordes marcados)</option></select>
+      </label>
+      <label>Recordatorio de racha
+        <select id="recMod"><option value="pagina">Discreto, solo dentro de la página</option><option value="notif">También como notificación del navegador</option><option value="off">No recordármelo</option></select>
+      </label>
+      <label>Hora del recordatorio (si usas notificación)
+        <input type="time" id="recHora" value="20:00">
+      </label>
       <label>Tamaño del texto
         <div class="tam" id="tam"><button type="button" class="ghost" data-z=".9">A−</button><button type="button"
             class="ghost" data-z="1">A</button><button type="button" class="ghost" data-z="1.15">A+</button><button
@@ -1119,7 +1129,7 @@
       </details>
       <h3 class="sec">Ideas para empezar</h3>
       <p class="mut" id="cSug"></p>
-      <div id="cIdeas" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+      <div id="cIdeas"></div>
       <h3 class="sec">Logros de cambio</h3>
       <div id="cLogros"></div>
       <p><small>Son sugerencias generales de hábitos, no un tratamiento. Tus metas se sincronizan con tu cuenta.</small>
@@ -1128,25 +1138,37 @@
 
     <section class="view card" id="v-enfoque" hidden>
       <h2>Enfoque</h2>
-      <p class="mut">Planta un árbol y concéntrate mientras crece: si te quedas, termina de crecer; si sales de la página, se seca.</p>
-      <div class="enf"><div id="enfArbol" aria-live="polite"></div><div id="enfTiempo" class="enf-t">25:00</div></div>
-      <p id="enfMsg" class="mut" role="status"></p>
-      <div class="enf-ctl">
-        <label>Enfoque <select id="enfDur"><option value="15">15 min</option><option value="25" selected>25 min</option><option value="45">45 min</option><option value="50">50 min</option></select></label>
-        <label>Descanso <select id="enfDes"><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option></select></label>
-        <label>Si salgo de la página <select id="enfGra"><option value="30000">Se seca a los 30 segundos</option><option value="120000">Tengo 2 minutos de gracia</option><option value="0">Nunca se seca</option></select></label>
-        <label>Sonido de fondo <select id="enfSonido"></select></label>
+      <p class="mut enf-oculta">Planta un árbol y concéntrate mientras crece: si te quedas, termina de crecer; si sales de la página, se seca.</p>
+      <div class="enf-marco" id="enfMarco">
+        <button class="ghost enf-full" id="enfFull" type="button" aria-pressed="false">Pantalla de enfoque</button>
+        <div class="enf-anillo">
+          <svg class="anillo" viewBox="0 0 100 100" aria-hidden="true"><circle class="pista" cx="50" cy="50" r="46"/><circle class="prog" id="enfProg" cx="50" cy="50" r="46" stroke-dasharray="289.03" stroke-dashoffset="289.03"/></svg>
+          <div id="enfArbol" aria-live="polite"></div>
+        </div>
+        <div id="enfTiempo" class="enf-t">25:00</div>
+        <p id="enfMsg" class="mut" role="status" style="text-align:center;margin:0"></p>
+        <div class="enf-barra"><button class="btn" id="enfIni">Plantar mi árbol</button><button class="ghost" id="enfOtro" hidden>Plantar otro sin descansar</button><button class="ghost" id="enfAban" hidden>Rendirme</button></div>
       </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="enfIni">Plantar mi árbol</button><button class="ghost" id="enfOtro" hidden>Plantar otro sin descansar</button><button class="ghost" id="enfAban" hidden>Rendirme</button></div>
-      <h3 class="sec">Mi bosque</h3><div id="enfBosque"></div>
-      <small class="mut">Tu bosque se guarda solo en este dispositivo.</small>
+      <div class="enf-oculta">
+        <div class="enf-etq">Duración del enfoque</div>
+        <div class="enf-chips" data-para="enfDur"><button class="chip" type="button" data-v="15">15 min</button><button class="chip" type="button" data-v="25">25 min</button><button class="chip" type="button" data-v="45">45 min</button><button class="chip" type="button" data-v="50">50 min</button></div>
+        <div class="enf-etq">Descanso</div>
+        <div class="enf-chips" data-para="enfDes"><button class="chip" type="button" data-v="5">5 min</button><button class="chip" type="button" data-v="10">10 min</button><button class="chip" type="button" data-v="15">15 min</button></div>
+        <div class="enf-etq">Si salgo de la página</div>
+        <div class="enf-chips" data-para="enfGra"><button class="chip" type="button" data-v="30000">Se seca a los 30 s</button><button class="chip" type="button" data-v="120000">2 min de gracia</button><button class="chip" type="button" data-v="0">Nunca se seca</button></div>
+        <select id="enfDur" hidden><option value="15">15</option><option value="25" selected>25</option><option value="45">45</option><option value="50">50</option></select>
+        <select id="enfDes" hidden><option value="5" selected>5</option><option value="10">10</option><option value="15">15</option></select>
+        <select id="enfGra" hidden><option value="30000" selected>30</option><option value="120000">120</option><option value="0">0</option></select>
+        <label class="enf-etq" style="display:grid;gap:4px;max-width:280px;margin:14px auto 0">Sonido de fondo <select id="enfSonido"></select></label>
+        <h3 class="sec">Mi bosque</h3><div id="enfBosque"></div>
+        <small class="mut">Tu bosque se guarda solo en este dispositivo.</small>
+      </div>
     </section>
 
     <section class="view card" id="v-logros" hidden>
       <h2>Tus logros</h2>
-      <div id="logros"></div>
-      <h3 class="sec">Logros de cambio</h3>
-      <div id="logrosCambio"></div>
+      <div id="logrosNuevo"></div>
+      <div id="logrosCambio" hidden></div>
     </section>
 
     <section class="view card" id="v-relax" hidden>
@@ -1258,6 +1280,8 @@
   <script src="mascotas.js"></script>
   <script src="charla.js"></script>
   <script src="enfoque.js"></script>
+<script src="extras.js"></script>
+<script src="logros.js"></script>
   <script>
     /* ===== CONFIG ===== */
     const API_BASE = "https://emotidata-backend.onrender.com";
@@ -1346,6 +1370,8 @@
         $("#quien").textContent = session.nombre;
         show("inicio");
         cargarConsentimiento();
+        if (window.EXTRAS) EXTRAS.alEntrar();
+        if (window.LOGROS) LOGROS.alEntrar();
         const kb = "emoti_bienv_" + session.id;
         if (!lget(kb)) { lset(kb, "1"); abrir("#dBienv"); }
       }
@@ -1354,13 +1380,13 @@
     function salir() {
       if (window.PIN) PIN.sesion(null);
       session = null; try { sessionStorage.removeItem("emoti"); } catch (e) { }
-      lset("emoti_emo", null); aplicarTema(); $("#chat").innerHTML = ""; limpiarCaches(); if (window.CHARLA) estadoCharla = CHARLA.nuevoEstado(); if (window.ENFOQUE) ENFOQUE.salir();
+      lset("emoti_emo", null); aplicarTema(); $("#chat").innerHTML = ""; limpiarCaches(); if (window.CHARLA) estadoCharla = CHARLA.nuevoEstado(); if (window.ENFOQUE) ENFOQUE.salir(); if (window.EXTRAS) EXTRAS.salir();
       $("#dPassBox").hidden = true;
       $("#app").hidden = true; $("#appPsico").hidden = true;
       $("#login").hidden = false; $("#usuario").value = ""; $("#password").value = "";
     }
 
-    const vistas = { inicio: cargarInicio, registrar: () => { }, historial: cargarHistorial, logros: () => { cargarLogros(); cargarCambio(); }, relax: cargarRelax, chat: iniciarChat, cambio: cargarCambio, enfoque: () => window.ENFOQUE && ENFOQUE.abrir() };
+    const vistas = { inicio: cargarInicio, registrar: () => { }, historial: cargarHistorial, logros: () => { if (window.LOGROS) LOGROS.abrir(); }, relax: cargarRelax, chat: iniciarChat, cambio: cargarCambio, enfoque: () => window.ENFOQUE && ENFOQUE.abrir() };
     function show(v) {
       if (window.PIN) PIN.tab(v);
       document.querySelectorAll(".view").forEach(x => x.hidden = x.id !== "v-" + v);
@@ -1499,6 +1525,8 @@
         out.innerHTML = `<div class="reply"><b>${esc(d.emocion)}</b><p>${esc(d.mensaje_empatico)}</p>${ayudaHtml}${retoHtml}</div>`;
         $("#texto").value = ""; cidActual = null;
         if (window.PIN) PIN.evento(d.ayuda ? "riesgo" : "guardado");
+        if (window.EXTRAS) EXTRAS.evento("escribio");
+        if (window.LOGROS) setTimeout(() => LOGROS.revisar(false), 2500);
       } catch (err) { out.innerHTML = `<p class="err">${esc(err.message)}</p>`; }
       clearTimeout(w); b.disabled = false; b.textContent = "Guardar";
     };
@@ -1687,7 +1715,7 @@
     ];
 
     async function cargarCambio() {
-      const d = new Date(), n = d.getDate(), dim = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+      const hoyISO = new Date(Date.now() - 6 * 3600e3).toISOString().slice(0, 10), d = new Date(+hoyISO.slice(0, 4), +hoyISO.slice(5, 7) - 1, +hoyISO.slice(8, 10)), n = d.getDate(), dim = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate(); /* misma fecha que usa el servidor (México) */
       $("#cMetas").innerHTML = '<div class="skel"></div>';
       try {
         const [resMetas, resCat] = await Promise.all([
@@ -1698,37 +1726,28 @@
 
         const ms = resMetas.metas || [];
         const hechas = ms.filter(g => g.hecho_hoy).length;
-        $("#cHoy").innerHTML = ms.length ? `<div class="stat" style="margin-top:14px"><b>${hechas} de ${ms.length}</b><span class="mut">victorias de hoy</span></div>` : "";
-
+        const hechasHoy = ms.filter(g => g.hecho_hoy).length, mejorRacha = Math.max(0, ...ms.map(g => g.racha || 0)), rest = +resMetas.dias_restantes || Math.max(1, dim - n + 1);
+        $("#cHoy").innerHTML = ms.length ? `<div class="stats" style="margin-top:14px"><div class="stat"><b>${hechasHoy} de ${ms.length}</b><span class="mut">victorias de hoy</span></div><div class="stat"><b>${mejorRacha}</b><span class="mut">${mejorRacha === 1 ? "día" : "días"} de racha activa</span></div><div class="stat"><b>${rest}</b><span class="mut">días restantes del mes</span></div></div>` : "";
+        const sem = g => { const set = new Set(g.dias_cumplidos || []); return Array.from({ length: 7 }, (_, k) => { const x = new Date(d); x.setDate(d.getDate() - (6 - k)); const iso = x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0") + "-" + String(x.getDate()).padStart(2, "0"), on = set.has(iso); return `<span>${"DLMMJVS"[x.getDay()]}<i class="${on ? "on" : ""}${k === 6 ? " hoy" : ""}">${on ? "✓" : ""}</i></span>`; }).join(""); };
+        const ritmo = g => { const hechos = (g.dias_cumplidos || []).length, faltan = Math.max(0, g.meta_dias - hechos); if (hechos >= g.meta_dias) return ["¡Meta cumplida! Puedes seguir sumando o ajustarla.", ""]; if (rest < faltan) return [`Con los ${rest} días que quedan no llegas a ${g.meta_dias}. Ajusta tu meta a ${hechos + rest} o menos para que sea alcanzable.`, " alerta"]; if (rest === faltan) return [`Necesitas marcar todos los días que quedan (${rest}). ¡Tú puedes!`, " alerta"]; return [`Te faltan ${faltan} días y quedan ${rest} en el mes.`, ""]; };
         $("#cMetas").innerHTML = ms.length
-          ? ms.map(g => {
-            const diasNums = new Set((g.dias_cumplidos || []).map(f => +String(f).slice(8, 10)));
-            return `<div class="meta"><div class="mh"><span class="tag">${TIPOS[g.tipo] || ""}${g.origen === "sugerida" ? " · sugerida" : ""}</span><button class="ghost q" data-act="quitar" data-id="${esc(g.id)}">Quitar</button></div>
-              <h3 class="mt">${esc(g.titulo)}</h3><p class="mut">Cada día: ${esc(g.micro_accion)}</p>
-              <button class="btn${g.hecho_hoy ? " ok" : ""}" data-act="hoy" data-hecho="${g.hecho_hoy ? 1 : 0}" data-id="${esc(g.id)}">${g.hecho_hoy ? "Hecho hoy ✓" : "Hoy lo logré"}</button>
-              <div class="barra" role="progressbar" aria-valuenow="${g.porcentaje}" aria-valuemin="0" aria-valuemax="100"><i style="width:${g.porcentaje}%"></i></div>
-              <small>${diasNums.size} de ${g.meta_dias} días · racha de ${g.racha} ${g.racha === 1 ? "día" : "días"}${diasNums.size >= g.meta_dias ? " · ¡Meta cumplida!" : ""}</small>
-              <div class="pts">${Array.from({ length: dim }, (_, i) => `<i class="${diasNums.has(i + 1) ? "on" : ""}${i + 1 === n ? " hoy" : ""}" title="Día ${i + 1}"></i>`).join("")}</div>
-              <small>${esc(g.correlacion_animo)}</small></div>`;
-          }).join("") + (ms.length < 3 ? `<p class="mut">Con 3 a 5 metas tendrás un rumbo claro sin agotarte. Te faltan ${3 - ms.length}.</p>` : "")
-          : `<p class="mut">Todavía no tienes metas este mes. Elige una idea de abajo o crea la tuya.</p>` + (resMetas.tiene_previas ? `<button class="ghost" data-act="repetir">Repetir mis metas del mes pasado</button>` : "");
-
-        const em = lget("emoti_emo");
-        $("#cSug").textContent = em ? `Según cómo te has sentido (${em.toLowerCase()}), te sugerimos las marcadas.` : "";
-        $("#cIdeas").innerHTML = CATALOGO_IDEAS.map((x, i) => `<button class="chip${em && x.emocion_trigger === em ? " sug" : ""}" type="button" data-act="idea" data-i="${i}"${ms.some(m => m.titulo === x.titulo) ? " disabled" : ""}>${esc(x.titulo)}</button>`).join("");
-
-        const st = resMetas.stats_medallas || {};
-        const L = [
-          ["🌱", "Primer paso", "Creaste tu primera meta en tu cuenta.", (st.total_metas_historicas || 0) > 0],
-          ["🧭", "Rumbo claro", "Elegiste de 3 a 5 metas este mes.", !!st.rumbo_claro],
-          ["⚡", "Victoria diaria", "Cumpliste una micro-acción.", (st.total_victorias || 0) > 0],
-          ["🔥", "Constancia", "Sumaste 7 victorias en una misma meta.", !!st.alguna_7],
-          ["🏆", "Meta cumplida", "Alcanzaste los días que te propusiste.", !!st.alguna_cumplida],
-          ["🌟", "Mes de oro", "Cumpliste todas tus metas del mes.", !!st.mes_oro]
-        ];
-        const htmlMed = `<div class="grid">${L.map(l => `<div class="medal${l[3] ? "" : " lock"}"><span>${l[0]}</span><b>${l[1]}</b><small>${l[2]}</small></div>`).join("")}</div>`;
-        $("#cLogros").innerHTML = htmlMed;
-        $("#logrosCambio").innerHTML = htmlMed;
+          ? ms.map(g => { const hechos = (g.dias_cumplidos || []).length, rr = ritmo(g), dd = new Set((g.dias_cumplidos || []).map(x => +String(x).slice(8, 10)));
+              return `<div class="meta" data-meta="${esc(g.id)}"><div class="mh"><span class="tag">${TIPOS[g.tipo] || ""}${g.origen === "sugerida" ? " · sugerida" : ""}</span><div class="acc2"><button class="ghost q" type="button" data-act="editar" data-id="${esc(g.id)}" data-md="${g.meta_dias}" data-micro="${esc(g.micro_accion)}">Editar</button><button class="ghost q" type="button" data-act="quitar" data-id="${esc(g.id)}">Quitar</button></div></div>
+                <h3 class="mt">${esc(g.titulo)}</h3><p class="mut">Cada día: ${esc(g.micro_accion)}</p>
+                <button class="btn${g.hecho_hoy ? " ok" : ""}" data-act="hoy" data-hecho="${g.hecho_hoy ? 1 : 0}" data-id="${esc(g.id)}">${g.hecho_hoy ? "Hecho hoy ✓" : "Hoy lo logré"}</button>
+                <div class="barra" role="progressbar" aria-valuenow="${g.porcentaje}" aria-valuemin="0" aria-valuemax="100"><i style="width:${g.porcentaje}%"></i></div>
+                <small>${hechos} de ${g.meta_dias} días · racha de ${g.racha} ${g.racha === 1 ? "día" : "días"}${hechos >= g.meta_dias ? " · ¡Meta cumplida!" : ""}</small>
+                <div class="sem" aria-label="Últimos 7 días">${sem(g)}</div><small class="ritmo${rr[1]}">${esc(rr[0])}</small>
+                <details><summary class="mut" style="cursor:pointer">Ver mi mes</summary><div class="pts">${Array.from({ length: dim }, (_, i) => `<i class="${dd.has(i + 1) ? "on" : ""}${i + 1 === n ? " hoy" : ""}" title="Día ${i + 1}"></i>`).join("")}</div></details>
+                <small>${esc(g.correlacion_animo)}</small></div>`; }).join("") + (ms.length < 3 ? `<p class="mut">Con 3 a 5 metas tendrás un rumbo claro sin agotarte. Te faltan ${3 - ms.length}.</p>` : "")
+          : '<p class="mut">Todavía no tienes metas este mes. Elige una idea de abajo o crea la tuya.</p>' + (resMetas.tiene_previas ? '<button class="ghost" data-act="repetir">Repetir mis metas del mes pasado</button>' : "");
+        const prev = window._cPrev || {}; window._cPrev = Object.fromEntries(ms.map(g => [g.id, g.porcentaje]));
+        ms.filter(g => g.porcentaje >= 100 && prev[g.id] !== undefined && prev[g.id] < 100).forEach(g => { const el = [...document.querySelectorAll(".meta")].find(x => x.dataset.meta === g.id); if (el) el.classList.add("celebra"); if (window.PIN && PIN.evento) PIN.evento("meta"); });
+        const em = lget("emoti_emo"); $("#cSug").textContent = em ? `Según cómo te has sentido (${em.toLowerCase()}), te sugerimos las marcadas.` : "";
+        const grupos = { construir: "Construir un hábito", mejorar: "Mejorar uno que ya tengo", soltar: "Soltar y sustituir" };
+        $("#cIdeas").innerHTML = Object.keys(grupos).map(tp => { const items = CATALOGO_IDEAS.map((x, i) => [x, i]).filter(p => p[0].tipo === tp); return items.length ? `<div class="cgrupo">${grupos[tp]}</div><div class="sn">${items.map(([x, i]) => `<button class="chip${em && x.emocion_trigger === em ? " sug" : ""}" type="button" data-act="idea" data-i="${i}"${ms.some(mm => mm.titulo === x.titulo) ? " disabled" : ""}>${esc(x.titulo)}</button>`).join("")}</div>` : ""; }).join("");
+        $("#cLogros").innerHTML = '<p class="mut">Tus logros ahora viven en la pestaña <a href="#" data-act="logros">Logros</a>, con tu progreso hacia el siguiente nivel.</p>';
+        const lc = $("#logrosCambio"); if (lc) lc.innerHTML = "";
       } catch (err) {
         $("#cMetas").innerHTML = `<p class="err">${esc(err.message)}</p>`;
       }
@@ -1737,10 +1756,12 @@
     $("#v-cambio").onclick = async e => {
       const b = e.target.closest("[data-act]"); if (!b) return;
       const a = b.dataset.act;
+      if (a === "logros") { e.preventDefault(); show("logros"); return; }
       b.disabled = true;
       try {
         if (a === "hoy") {
           await api("/api/habitos/checkin", { meta_id: b.dataset.id, usuario_id: session.id, hecho: b.dataset.hecho !== "1" });
+          if (b.dataset.hecho !== "1" && window.PIN && PIN.evento) PIN.evento("victoria");
         } else if (a === "quitar") {
           if (!confirm("¿Quitar esta meta y su progreso?")) { b.disabled = false; return; }
           await api("/api/habitos/" + encodeURIComponent(b.dataset.id), null, "DELETE");
@@ -1754,6 +1775,10 @@
             micro_accion: x.micro_accion,
             meta_dias: x.duracion_dias || 20
           });
+        } else if (a === "editar") {
+          const nueva = prompt("Tu acción de cada día:", b.dataset.micro); if (nueva === null) { b.disabled = false; return; }
+          const nd = prompt("¿Cuántos días de este mes quieres cumplirla?", b.dataset.md), cuerpo = { micro_accion: nueva.trim() }; if (nd !== null && /^\d+$/.test(nd.trim())) cuerpo.meta_dias = parseInt(nd, 10);
+          await api("/api/habitos/" + encodeURIComponent(b.dataset.id), cuerpo, "PUT");
         } else if (a === "repetir") {
           await api("/api/habitos/repetir_mes_anterior", { usuario_id: session.id });
         }

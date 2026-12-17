@@ -1,0 +1,24 @@
+SONIDOS REALES EN EMOTIDATA
+===========================
+Hoy los sonidos de la sección Relax se GENERAN en el navegador (ruido blanco, rosa, marrón, lluvia, olas, viento). No son grabaciones, por eso no hay derechos de autor ni archivos pesados.
+
+Para ofrecer GRABACIONES REALES:
+1. Consigue archivos que tengas derecho a usar (ver abajo) en formato .mp3 u .ogg, de 1 a 3 MB (loops de 1 a 3 minutos).
+2. Copia los archivos a esta carpeta (web/audio/).
+3. Agrégalos a sonidos.json, por ejemplo:
+
+{ "sonidos": [
+  { "id": "lluvia-real", "nombre": "Lluvia en el bosque", "archivo": "lluvia-bosque.mp3", "autor": "Nombre del autor", "licencia": "CC0" }
+] }
+
+   - "id": una palabra sin espacios (letras, números y guiones).
+   - "autor" y "licencia" se muestran bajo el reproductor (obligatorio si la licencia es CC BY).
+4. Haz git add / commit / push. Aparecerán en Relax, en la fila "Grabaciones".
+
+DÓNDE CONSEGUIRLOS (revisa SIEMPRE la licencia de cada archivo):
+- Freesound.org: filtra por licencia "Creative Commons 0" (sin atribución) o "Attribution" (hay que dar crédito).
+- Pixabay (sonidos) y Mixkit: licencias gratuitas propias; lee sus condiciones antes de alojarlos en tu sitio.
+- O graba tus propios sonidos: así los derechos son tuyos.
+
+SONIDO PERSONAL DE CADA PERSONA
+En Relax, cada usuario puede subir su propio archivo de audio. Se guarda solo en su dispositivo (IndexedDB), nunca en tu servidor ni en tu base de datos.
