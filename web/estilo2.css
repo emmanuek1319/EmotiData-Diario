@@ -63,3 +63,32 @@ body.enf-full #v-enfoque > * { max-width: 520px; width: 100%; } body.enf-full #v
 @keyframes tIn { from { opacity: 0; transform: translate(-50%, 10px); } to { opacity: 1; transform: translate(-50%, 0); } } @media (prefers-reduced-motion: reduce) { .toast { animation: none; } }
 
 .enf-anillo #enfArbol svg { width: 100%; height: auto; } .enf-t { font: 600 clamp(2.2rem, 1.6rem + 3vw, 3.4rem)/1 var(--fh); letter-spacing: .02em; }
+
+/* ---- Panel de la psicóloga ---- */
+#pKpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-top: 14px; }
+.pk { display: grid; gap: 3px; align-content: start; padding: 14px 14px 12px; border: 1px solid var(--cr-borde); border-radius: 16px; background: var(--cr-relleno); } .pk.sm { padding: 10px 12px; }
+.pk .pkt { font-size: .78rem; letter-spacing: .04em; text-transform: uppercase; color: var(--mut); } .pk b { font: 600 1.7rem/1.1 var(--fh); } .pk b small { font: 400 .85rem var(--fb); color: var(--mut); }
+.pk.urge { border-color: #c0432a; box-shadow: inset 4px 0 0 #c0432a; } .pk.aten { border-color: #c0702a; box-shadow: inset 4px 0 0 #c0702a; } .pk .spark, .panimo .spark { color: var(--mut); }
+.pkrow { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin: 14px 0; }
+.pcols, .psico-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; margin-top: 14px; }
+.pcard { padding: 14px 16px; border: 1px solid var(--cr-borde); border-radius: 18px; background: var(--cr-relleno); }
+.presu { margin: 0 0 8px; padding-left: 18px; display: grid; gap: 4px; } .pgraf { display: flex; gap: 22px; flex-wrap: wrap; margin-bottom: 8px; } .pgraf > div { display: grid; gap: 2px; }
+.pcount { display: inline-block; min-width: 22px; padding: 0 7px; border-radius: 99px; font-size: .8rem; text-align: center; border: 1px solid var(--cr-borde); } .pcount.on { background: #c0432a; color: #fff; border-color: transparent; }
+.ppend { display: flex; justify-content: space-between; gap: 10px; align-items: center; padding: 8px 10px; margin-top: 8px; border-radius: 12px; background: var(--cr-relleno); border-left: 4px solid var(--mut); } .ppend small { display: block; }
+.ppend.p1 { border-left-color: #c0432a; } .ppend.p2 { border-left-color: #d98a1c; } .ppend.p3 { border-left-color: #4a86c8; } .pacc { display: flex; gap: 6px; flex-shrink: 0; flex-wrap: wrap; justify-content: flex-end; }
+.ptag { display: inline-block; font-size: .72rem; padding: 1px 8px; border-radius: 99px; border: 1px solid var(--cr-borde); color: var(--mut); vertical-align: middle; }
+.plink { background: none; border: 0; padding: 0; font: inherit; font-weight: 600; color: var(--ink); text-decoration: underline; text-decoration-color: var(--acc); text-underline-offset: 3px; cursor: pointer; min-height: 0; }
+.paviso { margin: 14px 0 4px; padding: 10px 14px; border: 1px dashed var(--cr-borde); border-radius: 14px; font-size: .92rem; } .paviso details { margin-top: 6px; } .paviso summary { cursor: pointer; color: var(--acc); }
+.prow { display: grid; grid-template-columns: minmax(200px, 2.2fr) minmax(130px, 1.1fr) minmax(110px, .9fr) minmax(150px, 1.2fr); gap: 12px; align-items: center; padding: 10px 14px; border: 1px solid var(--cr-borde); border-radius: 14px; background: var(--cr-relleno); cursor: pointer; transition: border-color .2s, background .2s; }
+.prow:hover, .prow:focus-visible { border-color: color-mix(in srgb, var(--acc) 60%, transparent); } .prow.sel { border-color: var(--acc); box-shadow: inset 4px 0 0 var(--acc); }
+.pnom { display: grid; gap: 1px; min-width: 0; } .pnom small { overflow: hidden; text-overflow: ellipsis; } .pres { color: var(--ink); opacity: .85; } .panimo, .pult { display: grid; gap: 2px; } .pest { display: flex; gap: 6px; flex-wrap: wrap; }
+.pb { display: inline-block; font-size: .74rem; padding: 2px 9px; border-radius: 99px; border: 1px solid currentColor; white-space: nowrap; } .pb.alta { color: #c0432a; } .pb.mod { color: #c0702a; } .pb.est { color: #3f8f4b; } .pb.sd { color: var(--mut); } .pb.pend { color: #b3261e; background: color-mix(in srgb, #c0432a 12%, transparent); } .pb.msg { color: #4a86c8; }
+@media (max-width: 760px) { .prow { grid-template-columns: 1fr 1fr; } .pnom { grid-column: 1 / -1; } .ppend { flex-direction: column; align-items: flex-start; } }
+.nmes { font: 600 .9rem var(--fh); margin: 14px 0 2px; color: var(--mut); border-bottom: 1px solid var(--cr-borde); }
+.pplant { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0; } .pplant .chip { font-size: .8rem; }
+.bfil { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 10px 0; } .bfil input[type=search], .bfil input:not([type=checkbox]):not([type=date]) { flex: 1; min-width: 200px; }
+.msgcard { padding: 12px 14px; margin-top: 12px; border: 1px solid var(--cr-borde); border-left: 4px solid var(--acc); border-radius: 16px; background: var(--cr-relleno); } .msgcard p { margin: 4px 0 10px; } .msgcard .tb { display: flex; gap: 8px; flex-wrap: wrap; }
+@media print {
+  body.imp-alumno #appPsico header, body.imp-alumno #navPsico, body.imp-alumno #vp-estudio > :not(#pDetalle), body.imp-alumno #vp-bitacora, body.imp-alumno #vp-nuevo, body.imp-alumno #bImprimir, body.imp-alumno #fNotaPsico, body.imp-alumno #fMsgPsico, body.imp-alumno .pplant, body.imp-alumno .nacc, body.imp-alumno .evalRow, body.imp-alumno #estado, body.imp-alumno #pinCap { display: none !important; }
+  body.imp-alumno #pDetalle { border: 0; margin: 0; padding: 0; } body.imp-alumno { background: #fff; color: #000; } body.imp-alumno .pk, body.imp-alumno .pcard, body.imp-alumno .item { break-inside: avoid; }
+}

@@ -50,7 +50,7 @@ TZ_MX = timezone(timedelta(hours=-6))
 ENTORNO = os.environ.get("ENTORNO", "prod").lower()
 SECRET = os.environ.get("JWT_SECRET", "")
 FRONTEND_URL = os.environ.get("FRONTEND_URL", "https://emmoti-data.netlify.app").rstrip("/")
-AVISO_VERSION = "2026-11"
+AVISO_VERSION = "2026-12"
 SESION_HORAS, VERIF_HORAS, RESET_HORAS, PENDIENTE_DIAS = 12, 48, 1, 7
 
 auth_bp = Blueprint("auth", __name__)

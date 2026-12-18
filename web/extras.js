@@ -74,6 +74,16 @@
     alEntrar() { setTimeout(() => revisar(true), 6000); programar(); }, evento(n) { if (n === "escribio") quitarToast(); },
     salir() { clearTimeout(temporizador); quitarToast(); ultimo = 0; }
   };
-  const iniciar = () => { cristal(); armar(); };
+  /* Aviso de privacidad: responsable y contacto salen de aviso.json (sin tocar el código) */
+  async function cargarAviso() {
+    try {
+      const r = await fetch("aviso.json", { cache: "no-cache" }); if (!r.ok) return; const j = await r.json(), q = s => document.querySelectorAll(s);
+      const resp = String(j.responsable || "").trim().slice(0, 120), correo = String(j.correo || "").trim().slice(0, 120), fecha = String(j.actualizado || "").trim().slice(0, 40);
+      if (resp) q(".av-resp").forEach(x => { x.textContent = resp; });
+      if (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(correo)) { q(".av-contacto").forEach(x => { x.textContent = "Contacto: " + correo + "."; }); q(".av-via").forEach(x => { x.textContent = "escribiendo a " + correo; }); }
+      if (fecha) q(".av-fecha").forEach(x => { x.textContent = fecha; });
+    } catch (x) { }
+  }
+  const iniciar = () => { cristal(); armar(); cargarAviso(); };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", iniciar); else iniciar();
 })();

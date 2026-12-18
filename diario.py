@@ -71,6 +71,8 @@ import emoti_auth
 import emoti_motor
 from emoti_auth import requiere_sesion, requiere_rol, propio, error_interno
 emoti_auth.init(app, db)
+import emoti_psico
+emoti_psico.init(app, db, precision=lambda: calcular_precision_global())
 
 # Catálogo de las 27 emociones: (emocion, puntuacion, keywords, respuesta_empatica)
 EMOCIONES_27 = [
@@ -842,7 +844,11 @@ def obtener_estudio_mensual_estudiante(usuario_id):
                 "mia": n.get("psicologa_id") in (None, g.uid),
                 "fecha": str(n.get("fecha", "")),
                 "autor": str(n.get("autor", "Psicología / Tutoría")),
-                "nota": str(n.get("notas") or n.get("observaciones") or "")
+                "nota": str(n.get("notas") or n.get("observaciones") or ""),
+                "tipo": n.get("tipo") or "observacion",
+                "seguimiento": n.get("seguimiento"),
+                "hecho": bool(n.get("hecho")),
+                "editada": str(n.get("editada", "") or "")
             })
 
         return jsonify({
@@ -870,7 +876,9 @@ def obtener_estudio_mensual_estudiante(usuario_id):
                 "precisas": eval_precisas,
                 "porcentaje": round((eval_precisas / eval_total) * 100) if eval_total > 0 else None
             },
-            "notas_clinicas": notas_clinicas
+            "notas_clinicas": notas_clinicas,
+            "analitica": emoti_psico.analitica_alumno(usuario_id),
+            "mensajes": emoti_psico.mensajes_de(usuario_id)
         }), 200
     except Exception as e:
         return error_interno(e)
@@ -923,6 +931,9 @@ def guardar_nota_psicologa():
 
     if not emoti_auth.estudiante_visible(usuario_id):
         return jsonify({"error": "Este estudiante no ha compartido su información contigo."}), 403
+    extra, err = emoti_psico.campos_nota(data)
+    if err:
+        return jsonify({"error": err}), 400
     try:
         doc = {
             "estudiante_id": usuario_id,
@@ -933,8 +944,9 @@ def guardar_nota_psicologa():
             "observaciones": texto_nota,
             "fecha": ahora_mx().strftime("%Y-%m-%d %H:%M:%S")
         }
+        doc.update(extra)
         res = db["notas_psicológicas"].insert_one(doc)
-        return jsonify({"mensaje": "Nota clínica guardada en Atlas.", "id": str(res.inserted_id)}), 201
+        return jsonify({"mensaje": "Nota guardada.", "id": str(res.inserted_id)}), 201
     except Exception as e:
         return error_interno(e)
 
@@ -958,10 +970,18 @@ def gestionar_nota_psicologa(nota_id):
         if request.method == "DELETE":
             db[col].delete_one({"_id": oid})
             return jsonify({"mensaje": "Nota eliminada."}), 200
-        texto = emoti_auth.limpiar((request.get_json(silent=True) or {}).get("nota"), 3000)
-        if not texto:
-            return jsonify({"error": "La nota no puede quedar vacía."}), 400
-        db[col].update_one({"_id": oid}, {"$set": {"notas": texto, "observaciones": texto, "editada": ahora_mx().strftime("%Y-%m-%d %H:%M:%S")}})
+        cuerpo = request.get_json(silent=True) or {}
+        cambios, err = emoti_psico.campos_nota(cuerpo, parcial=True)
+        if err:
+            return jsonify({"error": err}), 400
+        if "nota" in cuerpo:
+            texto = emoti_auth.limpiar(cuerpo.get("nota"), 3000)
+            if not texto:
+                return jsonify({"error": "La nota no puede quedar vacía."}), 400
+            cambios.update({"notas": texto, "observaciones": texto, "editada": ahora_mx().strftime("%Y-%m-%d %H:%M:%S")})
+        if not cambios:
+            return jsonify({"error": "No hay nada que cambiar."}), 400
+        db[col].update_one({"_id": oid}, {"$set": cambios})
         return jsonify({"mensaje": "Nota actualizada."}), 200
     except Exception as e:
         return error_interno(e)

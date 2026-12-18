@@ -1,32 +1,27 @@
-# EmotiData · cómo subir esta versión
+# EmotiData · actualización: panel de la psicóloga
 
-## Pasos (3 minutos)
-1. Abre PowerShell dentro de tu proyecto (`Diario-inteligente--main`) y descomprime este ZIP encima:
-   `Expand-Archive "$env:USERPROFILE\Downloads\EmotiData_para_subir.zip" -DestinationPath . -Force`
-2. Ejecuta el script que lo sube a GitHub (te pregunta antes de subir):
-   `powershell -ExecutionPolicy Bypass -File .\subir_a_github.ps1`
-3. Espera 1 a 3 minutos (Netlify y Render se actualizan solos) y abre el sitio con Ctrl+F5.
+## Cómo subirla (2 minutos)
+Abre PowerShell (por ejemplo, la terminal de Antigravity) y pega las 3 líneas:
+```
+$o = "C:\Users\Emms\Documents\diario inteligente CHIDOTE"
+Expand-Archive "$env:USERPROFILE\Downloads\EmotiData_panel_psicologia.zip" -DestinationPath $o -Force
+powershell -ExecutionPolicy Bypass -File "$o\subir_a_github.ps1"
+```
+El script copia los archivos al proyecto `Diario-inteligente--main`, te enseña qué va a subir y te pregunta antes de subir. Netlify y Render se actualizan solos en 1 a 3 minutos (Ctrl + F5 en el sitio).
 
-## Antes de subir (una sola vez, si aún no lo hiciste)
-Cambia las claves que quedaron visibles en una captura: contraseña de Atlas (`MONGO_URI`), `JWT_SECRET` y `MAIL_WEBHOOK_KEY` (esta última también como propiedad `CLAVE` en Apps Script). Genera claves con:
-`python -c "import secrets; print(secrets.token_urlsafe(48))"`
+## Qué trae
+- **Panel de la psicóloga**: resumen del grupo, pendientes de primera necesidad, tabla de alumnos con buscador y filtros, detalle por alumno con métricas y resumen automático, notas con tipo y seguimiento, mensajes al alumno (sin chat) y bitácora de notas.
+- **Servidor**: archivo NUEVO `emoti_psico.py` (el script lo copia solo), y cambios en `diario.py` y `emoti_auth.py`.
+- **Aviso de privacidad** limpio y actualizado (versión 2026-12). El responsable y el correo de contacto se completan en `web/aviso.json`.
 
-## Variables de Render (no cambian)
-`MONGO_URI` · `JWT_SECRET` · `FRONTEND_URL` · `CORS_ORIGINS` · `EMAIL_PROVIDER=appsscript` · `MAIL_WEBHOOK_URL` · `MAIL_WEBHOOK_KEY`. Comando de inicio: `gunicorn diario:app`.
+## Completa `web/aviso.json` (una sola vez)
+```
+{ "responsable": "Nombre de la institución o del equipo", "correo": "correo@dominio.mx", "actualizado": "17 de diciembre de 2026" }
+```
+Sin esos datos el aviso usa frases neutras («tu psicóloga o tutor»). Antes de abrir el registro al público, que la psicóloga o asesoría legal revise el texto.
 
-## Después de subir
-- `python gestionar_usuarios.py migrar` (marca a los alumnos antiguos como canalizados).
-- Revisa `https://emotidata-backend.onrender.com/health` (verás un bloque «conocimiento»).
-- Prueba: Ajustes (botones de cristal y recordatorio), Enfoque, Logros, Atrévete al cambio (Editar) y Relax.
+## Alumnos que «no aparecen»
+La psicóloga solo ve a quien comparte con ella: la casilla «Compartir indicadores…» en Ajustes, o las cuentas marcadas como canalizadas. El panel ahora dice cuántos no comparten (sin nombrarlos). Para las cuentas antiguas existe `python gestionar_usuarios.py migrar`.
 
-## Alimentar el algoritmo con la investigación (Elibeth / DIF)
-1. Llenar `Plantilla_conocimiento_EmotiData.xlsx` (hoja Instrucciones; la hoja Validación es obligatoria).
-2. En tu PC: `pip install openpyxl` y luego `python importar_conocimiento.py Plantilla_conocimiento_EmotiData.xlsx --revisar`. Si no hay errores, repite sin `--revisar`.
-3. Vuelve a ejecutar `subir_a_github.ps1`.
-
-## Sonidos reales (opcional)
-Los sonidos de Relax se generan en el navegador. Para ofrecer grabaciones, sigue `web/audio/LEEME.txt`. Cada persona también puede subir su propio audio (queda solo en su dispositivo).
-
-## Pendientes tuyos
-- Completar `[NOMBRE DEL RESPONSABLE]` y `[CORREO DE CONTACTO]` en el aviso de privacidad (`web/index.html`) y revisarlo con la psicóloga o asesoría legal.
-- Que la psicóloga revise las respuestas de `web/charla.js`.
+## Otros pendientes (siguen igual)
+Cambiar claves de Atlas, JWT_SECRET y MAIL_WEBHOOK_KEY si aún no lo hiciste · Plantilla de conocimiento (`Plantilla_conocimiento_EmotiData.xlsx`) para la investigación · Sonidos reales en `web/audio/`.
