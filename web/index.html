@@ -1327,7 +1327,13 @@
       crepusculo: { bg: "#1a1426", bgi: "linear-gradient(160deg,#1a1426 0%,#2b1d3d 55%,#3a2236 100%)", card: "rgba(255,255,255,.06)", ink: "#efe6f1", mut: "#b3a6bd", acc: "#f08fb0", bt: "#2a0f1b", line: "rgba(255,255,255,.14)" },
       azulnaranja: { bg: "#0f1b33", bgi: "linear-gradient(165deg,#0f1b33 0%,#16294d 60%,#3a2a2a 100%)", card: "rgba(255,255,255,.06)", ink: "#eef1f8", mut: "#a9b4cc", acc: "#ff8a3d", bt: "#241005", line: "rgba(255,255,255,.14)" }
     };
-    const col = e => (P[e] || T.atardecer).acc;
+    /* Cada emoción usa el color de su familia (antes solo 4 tenían color propio y el resto salía naranja) */
+    const GRUPO = { "Alegría": "Alegría", "Entusiasmo": "Alegría", "Diversión": "Alegría", "Motivación": "Alegría", "Ilusión": "Alegría", "Afecto": "Alegría", "Gratitud": "Alegría", "Inspiración": "Alegría", "Admiración": "Alegría", "Satisfacción": "Alegría", "Asombro": "Alegría", "Interés": "Alegría",
+      "Tristeza": "Tristeza", "Decepción": "Tristeza", "Agotamiento": "Tristeza", "Nostalgia": "Tristeza",
+      "Miedo": "Miedo / Ansiedad", "Ansiedad": "Miedo / Ansiedad", "Impacto": "Miedo / Ansiedad", "Confusión": "Miedo / Ansiedad", "Incomodidad": "Miedo / Ansiedad",
+      "Enojo": "Enojo", "Rechazo": "Enojo", "Envidia": "Enojo",
+      "Neutral": "Neutral", "Calma": "Neutral", "Alivio": "Neutral", "Aburrimiento": "Neutral", "Anhelo": "Neutral", "Empatía": "Neutral" };
+    const col = e => (P[GRUPO[e] || e] || T.atardecer).acc;
     const $ = s => document.querySelector(s);
     const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
     const lget = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
@@ -1338,7 +1344,7 @@
     const mix = (a, b, t) => { const h = s => [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16)); const x = h(a), y = h(b); return "#" + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, "0")).join(""); };
     const oscuro = acc => ({ bg: mix("#0e1320", acc, .16), bgi: `linear-gradient(160deg,${mix("#0e1320", acc, .10)} 0%,${mix("#0e1320", acc, .28)} 100%)`, card: "rgba(255,255,255,.07)", ink: "#ece9e2", mut: "#a9acb8", acc: mix(acc, "#ffffff", .25), bt: "#14110c", line: "rgba(255,255,255,.15)" });
     function aplicarTema() {
-      const t = lget("emoti_tema") || "auto-oscuro", em = P[lget("emoti_emo")] || T.atardecer;
+      const t = lget("emoti_tema") || "auto-oscuro", em = P[GRUPO[lget("emoti_emo")] || lget("emoti_emo")] || T.atardecer;
       const p = t === "auto" ? em : t === "auto-oscuro" ? oscuro(em.acc) : (T[t] || T.atardecer);
       const st = document.body.style;
       for (const k in p) st.setProperty("--" + k, p[k]);

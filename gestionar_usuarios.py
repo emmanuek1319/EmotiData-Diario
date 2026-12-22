@@ -92,6 +92,42 @@ def lista():
         print(f"{u['_id']:<22} {u.get('rol', '?'):<10} {c[:2]}***{c[c.find('@'):] if '@' in c else ''}  contraseña={'sí' if u.get('password_hash') else 'NO'}  verificado={u.get('verificado', '—')}  canalizado={u.get('canalizado', '—')}")
 
 
+def reanalizar(a):
+    """Vuelve a analizar entradas ya guardadas con el motor emocional nuevo (modismos, sarcasmo, emociones nuevas).
+    Por defecto solo MUESTRA cuántas cambiarían, sin enseñar textos. Con --aplicar las actualiza.
+    No toca: el texto, las entradas que la psicóloga ya evaluó, ni baja nunca una señal de riesgo ya guardada."""
+    os.environ.setdefault("ENTORNO", "dev")
+    os.environ.setdefault("JWT_SECRET", "x" * 40)
+    import diario, emoti_motor
+    cat = diario.EMOCIONES_27
+    filtro = {"precision_psicologa": None}
+    if a.usuario:
+        filtro["usuario_id"] = a.usuario
+    cambios, total, cambian = Counter(), 0, []
+    for l in db.diario_logs.find(filtro):
+        total += 1
+        d = emoti_motor.analizar_detalle(l.get("texto_original", ""), cat)
+        if d["emocion"] != l.get("emocion"):
+            cambios[(l.get("emocion", "?"), d["emocion"])] += 1
+            cambian.append((l, d))
+    print(f"Entradas revisadas: {total} · cambiarían: {len(cambian)}")
+    for (viejo, nuevo), n in cambios.most_common(20):
+        print(f"  {viejo:<14} → {nuevo:<14} {n}")
+    if a.mostrar:
+        for l, d in cambian[:50]:
+            print(f"  «{str(l.get('texto_original', ''))[:80]}»  {l.get('emocion')} → {d['emocion']}")
+    if not a.aplicar:
+        print("\nNo se cambió nada. Para aplicar: python gestionar_usuarios.py reanalizar --aplicar")
+        return
+    if input("Escribe SI para actualizar estas entradas: ").strip() != "SI":
+        print("Cancelado.")
+        return
+    for l, d in cambian:
+        db.diario_logs.update_one({"_id": l["_id"]}, {"$set": {"emocion": d["emocion"], "puntuacion": d["puntuacion"], "respuesta_enviada": d["respuesta"], "sarcasmo": d["sarcasmo"], "intensidad": d["intensidad"],
+                                                              "senal_riesgo": bool(l.get("senal_riesgo")) or emoti_motor.detectar_riesgo(l.get("texto_original", ""))}})
+    print(f"Actualizadas: {len(cambian)}")
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sp = ap.add_subparsers(dest="cmd", required=True)
@@ -102,7 +138,11 @@ if __name__ == "__main__":
     p1.add_argument("--correo", required=True)
     p1.add_argument("--nombre", required=True)
     p1.add_argument("--id")
+    p3 = sp.add_parser("reanalizar")
+    p3.add_argument("--usuario")
+    p3.add_argument("--aplicar", action="store_true")
+    p3.add_argument("--mostrar", action="store_true", help="enseña los textos que cambiarían (solo para ti, quien administra)")
     p2 = sp.add_parser("password")
     p2.add_argument("--correo", required=True)
     a = ap.parse_args()
-    {"revisar": revisar, "migrar": migrar, "lista": lista}.get(a.cmd, lambda: {"psicologa": psicologa, "password": password}[a.cmd](a))()
+    {"revisar": revisar, "migrar": migrar, "lista": lista}.get(a.cmd, lambda: {"psicologa": psicologa, "password": password, "reanalizar": reanalizar}[a.cmd](a))()

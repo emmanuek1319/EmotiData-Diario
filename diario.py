@@ -17,8 +17,16 @@ load_dotenv()
 
 app = Flask(__name__)
 
-CORS_ORIGINS = [o.strip() for o in os.environ.get("CORS_ORIGINS", "").split(",") if o.strip()]
-CORS(app, resources={r"/api/*": {"origins": CORS_ORIGINS, "max_age": 7200}})  # el navegador recuerda el permiso 2 h: la mitad de peticiones
+ORIGEN_PRODUCCION = "https://emmoti-data.netlify.app"  # el sitio oficial siempre tiene permiso, aunque la variable de entorno falte o esté mal escrita
+
+
+def _origen(o):
+    return o.strip().strip("'\"").rstrip("/")  # quita espacios, comillas y la "/" final: cualquiera de esos detalles bloquea al navegador
+
+
+CORS_ORIGINS = sorted({ORIGEN_PRODUCCION} | {_origen(o) for o in os.environ.get("CORS_ORIGINS", "").split(",") if _origen(o)})
+CORS(app, resources={r"/api/*": {"origins": CORS_ORIGINS, "max_age": 7200}})
+print("Sitios con permiso para usar la API:", ", ".join(CORS_ORIGINS))  # el navegador recuerda el permiso 2 h: la mitad de peticiones
 
 MONGO_URI = os.environ.get("MONGO_URI", "mongodb://localhost:27017/")
 TZ_MX = timezone(timedelta(hours=-6))
@@ -72,13 +80,16 @@ import emoti_motor
 from emoti_auth import requiere_sesion, requiere_rol, propio, error_interno
 emoti_auth.init(app, db)
 import emoti_psico
+import emoti_lexico
 emoti_psico.init(app, db, precision=lambda: calcular_precision_global())
 
 # Catálogo de las 27 emociones: (emocion, puntuacion, keywords, respuesta_empatica)
 EMOCIONES_27 = [
     ("Ansiedad", -0.8, ["ansiedad", "ansioso", "ansiosa", "nervioso", "nerviosa", "panico", "pánico", "agobiado", "estres", "estrés", "preocupado", "inquieto", "taquicardia", "estresado", "estresada", "estresante", "agobiada", "preocupada", "inquieta", "angustia", "angustiado", "angustiada"], "Respira despacio: inhala 4 segundos y exhala 6. No tienes que resolver todo hoy mismo."),
+    ("Agotamiento", -0.5, ["agotado", "agotada", "agotamiento", "cansado", "cansada", "cansancio", "fatiga", "fatigado", "fatigada", "exhausto", "exhausta"], emoti_lexico.RESPUESTAS_NUEVAS["Agotamiento"]),
     ("Miedo", -0.8, ["miedo", "asustado", "asustada", "temor", "terror", "inseguro", "amenaza", "sustos"], "Sentir miedo es una señal de alerta natural. Da un paso pequeño a la vez y apóyate en alguien de confianza."),
     ("Tristeza", -0.7, ["triste", "tristeza", "deprimido", "llorar", "llorando", "apagado", "desanimado", "vacio", "vacío", "dolor", "pena", "mal", "fatal", "pésimo", "de la chingada", "deprimida", "desanimada", "decaido", "decaida", "lloro", "llore"], "Es válido sentirte así. Date permiso de ir más despacio hoy y recuerda que no estás solo."),
+    ("Decepción", -0.6, ["decepcionado", "decepcionada", "decepcion", "decepción", "desilusion", "desilusión", "desilusionado", "desilusionada"], emoti_lexico.RESPUESTAS_NUEVAS["Decepción"]),
     ("Enojo", -0.7, ["enojado", "enojada", "enojo", "coraje", "rabia", "molesto", "frustrado", "harto", "furioso", "ira", "molesta", "frustrada", "harta", "furiosa"], "Tu enojo señala que algo cruzó un límite importante. Haz una pausa antes de responder o decidir."),
     ("Impacto", -0.7, ["horror", "impactado", "shock", "espantado", "aterrado", "terrible", "horrible"], "Cuando algo nos sacude fuerte, volver al cuerpo ayuda: toma agua y enfócate en tu respiración."),
     ("Rechazo", -0.6, ["asco", "repulsion", "repulsión", "rechazo", "desagrado", "hartazgo"], "Reconocer lo que te genera rechazo también te ayuda a proteger tus límites y tu bienestar."),
@@ -112,12 +123,18 @@ RETOS_RESPALDO = [
     {"emocion_trigger": "Ansiedad", "tipo": "construir", "titulo": "Higiene del sueño", "micro_accion": "Apagar pantallas 30 minutos antes de dormir", "duracion_dias": 21},
     {"emocion_trigger": "Miedo", "tipo": "construir", "titulo": "Paso valiente de 10 minutos", "micro_accion": "Dividir una tarea que me intimida y hacer solo los primeros 10 minutos", "duracion_dias": 14},
     {"emocion_trigger": "Enojo", "tipo": "soltar", "titulo": "Pausa antes de reaccionar", "micro_accion": "Respirar 3 veces antes de responder cuando sienta coraje", "duracion_dias": 14},
+    {"emocion_trigger": "Decepción", "tipo": "construir", "titulo": "Un paso pequeño después del tropiezo", "micro_accion": "Anotar qué aprendí de esto y un siguiente paso de 10 minutos", "duracion_dias": 14},
+    {"emocion_trigger": "Agotamiento", "tipo": "construir", "titulo": "Pausa que sí descansa", "micro_accion": "10 minutos sin pantallas ni tareas, al menos dos veces al día", "duracion_dias": 14},
     {"emocion_trigger": "Neutral", "tipo": "construir", "titulo": "Estudio sin distracciones", "micro_accion": "25 minutos de estudio o lectura sin celular", "duracion_dias": 20}
 ]
 
 
 def analizar_texto_27(texto):
     return emoti_motor.analizar(texto, EMOCIONES_27)
+
+
+def analizar_detalle_27(texto):
+    return emoti_motor.analizar_detalle(texto, EMOCIONES_27)
 
 
 CONOCIMIENTO_INFO = emoti_motor.cargar_conocimiento(os.path.join(os.path.dirname(os.path.abspath(__file__)), "conocimiento.json"), EMOCIONES_27)
@@ -400,7 +417,8 @@ def registrar_emocion():
         previo = db.diario_logs.find_one({"usuario_id": g.uid, "cid": cid})
         if previo:
             return respuesta(previo, 200, True)  # reintento o doble clic: no se duplica
-    emocion, puntuacion, resp = analizar_texto_27(texto)
+    analisis = analizar_detalle_27(texto)
+    emocion, puntuacion, resp = analisis["emocion"], analisis["puntuacion"], analisis["respuesta"]
     riesgo = emoti_motor.detectar_riesgo(texto)
     if riesgo:
         resp = emoti_motor.RESPUESTA_RIESGO
@@ -409,7 +427,8 @@ def registrar_emocion():
         "usuario_id": g.uid, "fecha": ahora.strftime("%Y-%m-%d %H:%M:%S"), "dia": ahora.strftime("%Y-%m-%d"),
         "ts": datetime.now(timezone.utc), "texto_original": texto, "emocion": emocion, "puntuacion": puntuacion,
         "respuesta_enviada": resp, "reto_sugerido": obtener_reto_sugerido(emocion), "compartido_psicologa": False,
-        "precision_psicologa": None, "senal_riesgo": riesgo
+        "precision_psicologa": None, "senal_riesgo": riesgo,
+        "sarcasmo": analisis["sarcasmo"], "intensidad": analisis["intensidad"]
     }
     if cid:
         log["cid"] = cid

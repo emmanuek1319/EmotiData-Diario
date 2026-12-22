@@ -130,14 +130,67 @@
 
   const CHIPS_BASE = ["Tengo ansiedad", "Estoy triste", "Siento enojo", "Mucho estrés", "No puedo dormir", "Cómo hablar con la psicóloga"];
 
+  /* ---------- Español mexicano: abreviaturas, emojis, sarcasmo y exageraciones (vocabulario en lexico_mx.json) ---------- */
+  const LEX = { abrev: { q: "que", k: "que", xq: "porque", pq: "porque", tb: "tambien", tmb: "tambien", toy: "estoy", stoy: "estoy", ntp: "no te preocupes", nmms: "no mames", ptm: "puta madre", guey: "wey", xfa: "por favor", bn: "bien" }, sarcasmo: null,
+    hiperb: /\b(?:me quiero morir|quiero morirme|me muero|me voy a morir) de (?:la |el |un |una |puro |pura )?(?:risa|pena|verguenza|hambre|sueno|flojera|calor|frio|ganas|cansancio|aburrimiento|envidia|celos|curiosidad|emocion|gusto|felicidad|nervios|miedo|hueva|oso)\b/g, ironia: "🙃😒🙄😑😏🤡" };
+  const EMO_RX = [[/(?::\(|:-\(|:'\(|;_;|t_t|=\(|:c|:\[)(?=\s|$|[.,!?])/, "triste"], [/(?:>:\(|:@|>_<)(?=\s|$|[.,!?])/, "enojado"], [/(?:d:|:o|o_o)(?=\s|$|[.,!?])/, "miedo"]];
+  const EMOJI_P = { triste: "😢😭😞😔😟🙁☹😿😥😓💔🥺", enojado: "😡🤬😠😤👿💢", miedo: "😨😱😧🫣", cansado: "😴🥱😪😩😫", feliz: "😀😃😄😁😆😊🙂☺🥰😍🤩😎🥳🎉❤💖💕😻🤗" };
+  const escRx = x => String(x).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  function prepararTexto(crudo) {
+    let t = String(crudo || "").slice(0, 2000); const low = t.toLowerCase(); let extra = [];
+    EMO_RX.forEach(([rx, w]) => { if (rx.test(low)) extra.push(w); });
+    Object.keys(EMOJI_P).forEach(w => { for (const ch of EMOJI_P[w]) if (t.includes(ch)) { extra.push(w); break; } });
+    const ironiaEmoji = [...LEX.ironia].some(ch => t.includes(ch)), slashS = /(^|\s)\/s(\s|$)/i.test(t);
+    t = t.replace(/([a-záéíóúüñ])\1{2,}/gi, "$1");
+    const FUNC = new Set(["y", "pero", "porque", "que", "gracias", "hoy", "ahora", "todo", "en", "con", "de", "a", "la", "el", "los", "las", "un", "una", "por", "para", "aunque", "tambien", "si", "no", "ya", "muy", "mi", "mis", "su", "se", "me", "te", "lo", "al", "del", "pues", "wey", "jaja", "xd", "bueno"]);
+    let pal = norm(t).split(" ").map(w => LEX.abrev[w] || w).join(" ").split(" ");
+    pal = pal.map((w, i) => w === "bien" && pal[i + 1] && !FUNC.has(pal[i + 1]) ? "muy" : w);   /* «bien gacho», «bien cansado»: aquí «bien» solo intensifica */
+    let n = pal.join(" ").replace(/\bno (?:mames|manches|inventes)\b/g, "uy").replace(/\bni madres\b/g, "no");
+    let sarc = false;
+    const S = LEX.sarcasmo;
+    if (S) {
+      const pad = " " + n + " ", pos = S.positivas.filter(f => pad.includes(" " + f + " ") && !new RegExp("\\b(?:no|nunca|ni|tampoco)\\s+(?:\\w+\\s+)?" + escRx(f) + "\\b").test(n)), palabras = n.split(" ");
+      let cues = 0, cat = "molestia"; const cats = {};
+      S.cues.forEach(([f, p, k]) => { const hit = f.endsWith("-") ? palabras.some(w => w.startsWith(f.slice(0, -1))) : pad.includes(" " + f + " "); if (hit) { cues += p; cats[k] = (cats[k] || 0) + p; } });
+      const guarda = S.guardas.some(g => pad.includes(" " + g + " ")), marca = slashS || ironiaEmoji || S.marcas.some(m => pad.includes(" " + m + " "));
+      if (pad.includes(" que suerte la mia ")) { sarc = true; cat = "fracaso"; } else if (pad.includes(" gracias por nada ")) { sarc = true; cat = "molestia"; }
+      else if (pos.length && (marca || (cues >= 1 && !guarda))) { sarc = true; cat = Object.keys(cats).sort((a, b) => cats[b] - cats[a])[0] || cat; }
+      if (sarc) { extra = extra.filter(w => w !== "feliz"); extra.push((S.categoria_a_palabra && S.categoria_a_palabra[cat]) || "enojado molesto"); pos.forEach(f => { n = (" " + n + " ").split(" " + f + " ").join(" ").trim(); }); }
+    }
+    return { texto: (n + " " + extra.join(" ")).trim(), sarcasmo: sarc };
+  }
+  function cargarLexico(j) {
+    if (!j || typeof j !== "object" || j.version !== 1) return { estado: "ignorado" };
+    let frases = 0;
+    Object.assign(LEX.abrev, j.abreviaturas && typeof j.abreviaturas === "object" ? j.abreviaturas : {});
+    Object.keys(j.temas || {}).forEach(k => {
+      const tp = TEMAS[k], d = j.temas[k]; if (!tp || !d) return;
+      const fr = (d.frases || []).filter(f => typeof f === "string" && f.length >= 4 && f.length <= 60).map(escRx), ra = (d.raices || []).filter(r => typeof r === "string" && r.length >= 3 && r.length <= 20).map(escRx);
+      let extra = ""; if (fr.length) extra += "|(?:^| )(?:" + fr.join("|") + ")(?= |$)"; if (ra.length) extra += "|(?:^| )(?:" + ra.join("|") + ")\\w*";
+      if (extra) { try { tp.f = new RegExp(tp.f.source + extra); frases += fr.length + ra.length; } catch (e) { } }
+    });
+    (j.reglas || []).forEach(r => { try { const tp = TEMAS[r[1]]; if (tp && typeof r[0] === "string" && r[0].length < 200) tp.f = new RegExp(tp.f.source + "|" + r[0]); } catch (e) { } });
+    const alto = (j.riesgo_alto || []).filter(f => typeof f === "string" && f.length >= 8 && f.length <= 60).map(escRx);
+    if (alto.length) CRISIS = new RegExp(CRISIS.source + "|" + alto.join("|"));
+    if (typeof j.hiperbole === "string" && j.hiperbole.length < 1200) { try { LEX.hiperb = new RegExp(j.hiperbole, "g"); } catch (e) { } }
+    const s = j.sarcasmo; if (s && Array.isArray(s.positivas) && Array.isArray(s.cues) && Array.isArray(s.guardas) && Array.isArray(s.marcas)) LEX.sarcasmo = s;
+    if (typeof j.emoji_ironia === "string") LEX.ironia = j.emoji_ironia;
+    return { estado: "cargado", frases, riesgo: alto.length, sarcasmo: !!LEX.sarcasmo };
+  }
+
   function nuevoEstado() { return { tema: null, turnos: {}, usados: {}, esperando: null, nivelMax: 0 }; }
   function elegir(est, clave, arr) { const u = est.usados[clave] = est.usados[clave] || []; let libres = arr.map((_, i) => i).filter(i => u.indexOf(i) < 0); if (!libres.length) { est.usados[clave] = u.length ? [] : u; libres = arr.map((_, i) => i); } const i = R(libres); est.usados[clave].push(i); return arr[i]; }
   function crisis(est) { est.esperando = null; est.tema = "crisis"; est.nivelMax = 3; return { t: "Gracias por decírmelo; me importa cómo estás, y lo que describes es muy pesado. No tienes que pasarlo solo/a, y mereces apoyo de una persona real ahora mismo.\n\n" + AYUDA + "\n\nSi quieres, cuéntame: ¿estás en un lugar seguro en este momento?", sos: true, chips: [{ t: "Quiero hablar con la psicóloga", ir: null }, { t: "Estoy en un lugar seguro", ir: null }], tema: "crisis", nivel: 3 }; }
 
   function responder(texto, est) {
+    const p = prepararTexto(texto), r = responderBase(p.texto, est);
+    if (p.sarcasmo && r && r.t && r.tema !== "crisis" && !r.sos) r.t = "Noto un poco de ironía en lo que escribes. Si algo te está molestando de verdad, aquí puedes decirlo sin filtro. " + r.t;
+    return r;
+  }
+  function responderBase(texto, est) {
     est = est || (responder.estado = responder.estado || nuevoEstado());
     const n = norm(texto), nivelTxt = (n.match(AMPLIFICA) || []).length;
-    if (CRISIS.test(n)) return crisis(est);
+    if (CRISIS.test(n.replace(LEX.hiperb, " "))) return crisis(est);
     if (est.esperando === "chequeo") { est.esperando = null; if (/^(si|a veces|un poco|he pensado|claro|aveces|ya lo pense)/.test(n)) return crisis(est); if (/^(no|nunca|solo|para nada)/.test(n)) return { t: "Gracias por responderme, de verdad. Me alegra que no sea así. Aun así, lo que sientes pesa, y no tienes que aguantarlo solo/a. Si en algún momento cambia, escríbeme o habla con alguien de confianza.", chips: [CH_REL, CH_PSI], tema: "chequeo", nivel: 2 }; }
     if (est.tema === "crisis" && /seguro|estoy bien|no estoy solo|estoy con/.test(n)) return { t: "Me alegra que estés en un lugar seguro. Quédate cerca de alguien de confianza y, cuando puedas, habla con la psicóloga. Yo sigo aquí si quieres contarme más.", chips: [CH_PSI, CH_REL], tema: "crisis", nivel: 3, sos: false };
     for (const [re, fn] of PRIORIDAD) if (re.test(n)) { const r = fn(est); r.tema = "especial"; return r; }
@@ -186,6 +239,7 @@
     if (lineas.length) { AYUDA = AYUDA.replace("• Emergencias: 911", lineas.join("\n") + "\n• Emergencias: 911"); cuenta.lineas_ayuda = lineas.length; }
     return { estado: "validado", version: +j.version || 1, aportes: cuenta };
   }
-  root.CHARLA = { responder, nuevoEstado, norm, get AYUDA() { return AYUDA; }, TEMAS, CHIPS_BASE, cargarConocimiento };
+  root.CHARLA = { responder, nuevoEstado, norm, get AYUDA() { return AYUDA; }, TEMAS, CHIPS_BASE, cargarConocimiento, cargarLexico, prepararTexto };
+  if (root.document && typeof root.fetch === "function") root.fetch("lexico_mx.json").then(r => r.ok ? r.json() : null).then(j => { if (j) root.CHARLA.infoLexico = cargarLexico(j); }).catch(() => { });
   if (root.document && typeof root.fetch === "function") root.fetch("conocimiento.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).then(j => { if (j) root.CHARLA.info = cargarConocimiento(j); }).catch(() => { });
 })(typeof window !== "undefined" ? window : globalThis);
